@@ -1,4 +1,4 @@
-# Hua Hin Thailand International Senior Soccer Tournament Portal
+# Thailand International Senior Soccer Tournament Portal
 
 เว็บแอปศูนย์รวมตารางคะแนน โปรแกรมการแข่งขัน และลิงก์รูปภาพ Google Drive แบบไฟล์เดียว (`index.html`)
 
