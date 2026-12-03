@@ -10,15 +10,63 @@
       .no-print { display: none !important; }
       body { background: #fff !important; }
     }
+    .sheet-backdrop {
+      transition: opacity 0.2s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+    .sheet-panel.dragging {
+      transition: none !important;
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
   <div id="app" class="max-w-7xl mx-auto p-4 md:p-6"></div>
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+  <div id="scheduleModalRoot" class="no-print"></div>
+  <div id="adminFabRoot" class="no-print"></div>
+  <div id="toast" class="fixed bottom-16 right-4 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
 
   <script>
     const STORAGE_KEY = "tony_soccer_portal_v2";
-    const ADMIN_PIN = "2026";
+    const ADMIN_PIN = "0150";
+
+    const DATE_PRESETS = [
+      { day: 0, label: "30 พ.ย. / Nov 30" },
+      { day: 1, label: "1 ธ.ค. / Dec 1" },
+      { day: 2, label: "2 ธ.ค. / Dec 2" },
+      { day: 3, label: "3 ธ.ค. / Dec 3" },
+      { day: 4, label: "4 ธ.ค. / Dec 4" },
+      { day: 5, label: "5 ธ.ค. / Dec 5" },
+      { day: 6, label: "6 ธ.ค. / Dec 6" }
+    ];
+
+    const TIME_PRESETS = [
+      "07:30-09:00",
+      "08:00-09:30",
+      "08:00-09:40",
+      "08:30-10:00",
+      "09:05-10:35",
+      "09:40-11:10",
+      "09:40-11:20",
+      "10:10-11:40",
+      "10:15-11:45",
+      "10:40-12:10",
+      "11:20-12:50",
+      "11:45-13:25",
+      "11:55-13:25",
+      "12:15-13:45",
+      "13:00-14:30",
+      "13:35-15:05",
+      "13:50-15:20",
+      "14:40-16:10",
+      "15:15-16:45",
+      "15:25-16:55",
+      "16:20-17:50",
+      "16:55-18:25",
+      "17:00-18:30"
+    ];
 
     const BASE_DIVISIONS = {
       "60": {
@@ -195,18 +243,23 @@
         scheduleTabLabel: "ชื่อแท็บโปรแกรมรายวัน",
         colHeadersLabel: "หัวคอลัมน์ตารางคะแนน (อันดับ / ทีม / แข่ง / ชนะ / เสมอ / แพ้ / ได้ / เสีย / ต่าง / คะแนน)",
         teamPlaceholder: "ชื่อทีม",
-        dateLabel: "วัน",
+        dateLabel: "วัน/เดือน",
         timeLabel: "เวลา",
         done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF", share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตผลแข่ง",
         copied: "คัดลอกลิงก์พร้อมข้อมูลล่าสุดแล้ว",
         copyFailed: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากแถบที่อยู่",
-        viewerMode: "โหมดผู้ชม (ดูได้อย่างเดียว)",
+        viewerMode: "ออกจากโหมดแอดมินแล้ว",
         adminMode: "โหมดแอดมิน (สร้างรายการ แก้ชื่อตาราง และอัปเดตผลได้)",
         loginAdmin: "เข้าโหมดแอดมิน",
-        logoutAdmin: "ออกจากโหมดแอดมิน",
-        pinPrompt: "กรุณาใส่รหัส PIN แอดมิน (ค่าเริ่มต้น: 2026):",
+        logoutAdmin: "ล็อกแอดมิน",
+        pinPrompt: "กรุณาใส่รหัส PIN แอดมิน:",
         wrongPin: "รหัส PIN ไม่ถูกต้อง",
-        adminHomeBanner: "คุณอยู่ในโหมดแอดมิน: สามารถสร้างรายการแข่งขันและปีใหม่ แก้ไขชื่อรายการ และแปะลิงก์ Google Drive รูปภาพให้ลูกค้าได้"
+        adminHomeBanner: "คุณอยู่ในโหมดแอดมิน: สามารถสร้างรายการแข่งขันและปีใหม่ แก้ไขชื่อรายการ และแปะลิงก์ Google Drive รูปภาพให้ลูกค้าได้",
+        openSchedulerBtn: "จัดโปรแกรมแข่ง (เลื่อน/เลือกเวลา)",
+        schedulerModalTitle: "จัดเรียงโปรแกรมแข่ง & เลือกวัน/เวลา",
+        schedulerModalHint: "ลากแถบด้านบนลงเพื่อปิด • เลื่อนสลับลำดับคู่แข่ง หรือคลิกเลือกวัน-เดือน-เวลาได้เลย",
+        customInputOption: "พิมพ์กำหนดเอง...",
+        closeModalBtn: "เสร็จสิ้น"
       },
       en: {
         backHome: "← Back to Home (Tournaments & Years)",
@@ -243,24 +296,33 @@
         scheduleTabLabel: "Daily Schedule Tab Label",
         colHeadersLabel: "Standings Column Headers (# / Team / P / W / D / L / GF / GA / GD / PTS)",
         teamPlaceholder: "Team name",
-        dateLabel: "Date",
+        dateLabel: "Date/Month",
         timeLabel: "Time",
         done: "Completed", pending: "Upcoming", print: "Print / PDF", share: "Copy Data Link", reset: "Reset Scores",
         copied: "Link with latest scores copied",
         copyFailed: "Unable to copy automatically; please copy from address bar",
-        viewerMode: "Viewer Mode (Read-Only)",
+        viewerMode: "Admin locked",
         adminMode: "Admin Mode (Create Events, Edit Headers & Scores)",
         loginAdmin: "Admin Login",
         logoutAdmin: "Lock Admin",
-        pinPrompt: "Enter Admin PIN (default: 2026):",
+        pinPrompt: "Enter Admin PIN:",
         wrongPin: "Incorrect PIN",
-        adminHomeBanner: "Admin Mode Active: Create new tournaments & years, edit event titles, and attach Google Drive photo links for guests."
+        adminHomeBanner: "Admin Mode Active: Create new tournaments & years, edit event titles, and attach Google Drive photo links for guests.",
+        openSchedulerBtn: "Arrange Fixtures (Reorder / Pick Time)",
+        schedulerModalTitle: "Arrange Match Order & Select Date/Time",
+        schedulerModalHint: "Drag handle down to close • Reorder matches or pick Date/Month & Time",
+        customInputOption: "Custom...",
+        closeModalBtn: "Done"
       }
     };
 
     let isAdmin = false;
     let showCreateModal = false;
     let editingEventId = null;
+    let showSchedulerModal = false;
+    let customDateFlags = {};
+    let customTimeFlags = {};
+    let dragMatchIndex = null;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -353,6 +415,7 @@
         isAdmin = false;
         showCreateModal = false;
         editingEventId = null;
+        showSchedulerModal = false;
         showToast(t.viewerMode);
         render();
         return;
@@ -377,6 +440,7 @@
 
     function goHome() {
       state.view = "home";
+      showSchedulerModal = false;
       saveState();
       render();
     }
@@ -494,8 +558,59 @@
       if (!isAdmin) return;
       const m = currentEvent().divisions[divKey].matches[idx];
       m[field] = value;
+      if (field === "date") {
+        const found = DATE_PRESETS.find(d => d.label === value);
+        if (found) m.day = found.day;
+      }
       saveState();
       render();
+    }
+
+    function handleDateSelect(divKey, idx, selectVal) {
+      const key = divKey + "_" + idx;
+      if (selectVal === "__CUSTOM__") {
+        customDateFlags[key] = true;
+        render();
+        return;
+      }
+      customDateFlags[key] = false;
+      updateScheduleMeta(divKey, idx, "date", selectVal);
+    }
+
+    function handleTimeSelect(divKey, idx, selectVal) {
+      const key = divKey + "_" + idx;
+      if (selectVal === "__CUSTOM__") {
+        customTimeFlags[key] = true;
+        render();
+        return;
+      }
+      customTimeFlags[key] = false;
+      updateScheduleMeta(divKey, idx, "time", selectVal);
+    }
+
+    function moveMatchOrder(divKey, fromIdx, toIdx) {
+      if (!isAdmin) return;
+      const list = currentEvent().divisions[divKey].matches;
+      if (toIdx < 0 || toIdx >= list.length || fromIdx === toIdx) return;
+      const [moved] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, moved);
+      saveState();
+      render();
+    }
+
+    function onMatchDragStart(idx) {
+      dragMatchIndex = idx;
+    }
+
+    function onMatchDragOver(e) {
+      e.preventDefault();
+    }
+
+    function onMatchDrop(divKey, targetIdx) {
+      if (dragMatchIndex === null || dragMatchIndex === targetIdx) return;
+      const from = dragMatchIndex;
+      dragMatchIndex = null;
+      moveMatchOrder(divKey, from, targetIdx);
     }
 
     function calcTable(divKey) {
@@ -572,8 +687,217 @@
       `;
     }
 
+    function renderDatePickerHtml(divKey, idx, currentVal) {
+      const t = I18N[state.lang];
+      const key = divKey + "_" + idx;
+      const isPreset = DATE_PRESETS.some(d => d.label === currentVal);
+      const showCustom = customDateFlags[key] || !isPreset;
+      return `
+        <div class="inline-flex flex-wrap items-center gap-1">
+          <select onchange="handleDateSelect('${divKey}', ${idx}, this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs font-semibold bg-slate-50 text-slate-800">
+            ${DATE_PRESETS.map(d => `<option value="${escapeAttr(d.label)}" ${d.label === currentVal ? "selected" : ""}>${escapeAttr(d.label)}</option>`).join("")}
+            <option value="__CUSTOM__" ${!isPreset ? "selected" : ""}>${t.customInputOption}</option>
+          </select>
+          ${showCustom ? `<input type="text" value="${escapeAttr(currentVal)}" onchange="updateScheduleMeta('${divKey}', ${idx}, 'date', this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs text-slate-800 w-28" />` : ""}
+        </div>
+      `;
+    }
+
+    function renderTimePickerHtml(divKey, idx, currentVal) {
+      const t = I18N[state.lang];
+      const key = divKey + "_" + idx;
+      const isPreset = TIME_PRESETS.includes(currentVal);
+      const showCustom = customTimeFlags[key] || !isPreset;
+      return `
+        <div class="inline-flex flex-wrap items-center gap-1">
+          <select onchange="handleTimeSelect('${divKey}', ${idx}, this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs font-semibold bg-slate-50 text-slate-800">
+            ${TIME_PRESETS.map(tm => `<option value="${escapeAttr(tm)}" ${tm === currentVal ? "selected" : ""}>${escapeAttr(tm)}</option>`).join("")}
+            <option value="__CUSTOM__" ${!isPreset ? "selected" : ""}>${t.customInputOption}</option>
+          </select>
+          ${showCustom ? `<input type="text" value="${escapeAttr(currentVal)}" onchange="updateScheduleMeta('${divKey}', ${idx}, 'time', this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs text-slate-800 w-24" />` : ""}
+        </div>
+      `;
+    }
+
     function escapeAttr(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function renderAdminFab() {
+      const t = I18N[state.lang];
+      document.getElementById("adminFabRoot").innerHTML = `
+        <button
+          type="button"
+          onclick="toggleAdmin()"
+          class="fixed bottom-4 right-4 z-40 px-3.5 py-2 rounded-full text-xs font-bold shadow-lg transition flex items-center gap-1.5 ${
+            isAdmin
+              ? "bg-amber-500 hover:bg-amber-400 text-slate-950 ring-2 ring-amber-200"
+              : "bg-indigo-600/90 hover:bg-indigo-600 text-white backdrop-blur-sm"
+          }"
+        >
+          <span>${isAdmin ? "🔓" : "🔒"}</span>
+          <span>${isAdmin ? t.logoutAdmin : t.loginAdmin}</span>
+        </button>
+      `;
+    }
+
+    function openSchedulerModal() {
+      if (!isAdmin || state.activeTab === "schedule") return;
+      showSchedulerModal = true;
+      renderSchedulerModal();
+    }
+
+    function closeSchedulerModal() {
+      showSchedulerModal = false;
+      renderSchedulerModal();
+    }
+
+    function attachSheetSwipeToClose() {
+      const handle = document.getElementById("schedulerDragHandle");
+      const panel = document.getElementById("schedulerSheetPanel");
+      if (!handle || !panel) return;
+
+      let startY = 0;
+      let currentY = 0;
+      let isDragging = false;
+
+      const onStart = (clientY) => {
+        isDragging = true;
+        startY = clientY;
+        currentY = 0;
+        panel.classList.add("dragging");
+      };
+
+      const onMove = (clientY) => {
+        if (!isDragging) return;
+        const delta = clientY - startY;
+        currentY = delta > 0 ? delta : 0;
+        panel.style.transform = `translateY(${currentY}px)`;
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        panel.classList.remove("dragging");
+        if (currentY > 110) {
+          panel.style.transform = "translateY(100%)";
+          setTimeout(() => closeSchedulerModal(), 180);
+        } else {
+          panel.style.transform = "translateY(0)";
+        }
+      };
+
+      handle.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) onStart(e.touches[0].clientY);
+      }, { passive: true });
+
+      handle.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) onMove(e.touches[0].clientY);
+      }, { passive: true });
+
+      handle.addEventListener("touchend", onEnd);
+
+      handle.addEventListener("mousedown", (e) => {
+        onStart(e.clientY);
+        const mouseMove = (ev) => onMove(ev.clientY);
+        const mouseUp = () => {
+          window.removeEventListener("mousemove", mouseMove);
+          window.removeEventListener("mouseup", mouseUp);
+          onEnd();
+        };
+        window.addEventListener("mousemove", mouseMove);
+        window.addEventListener("mouseup", mouseUp);
+      });
+    }
+
+    function renderSchedulerModal() {
+      const root = document.getElementById("scheduleModalRoot");
+      if (!root) return;
+      if (!isAdmin || !showSchedulerModal || state.view !== "event" || state.activeTab === "schedule") {
+        root.innerHTML = "";
+        return;
+      }
+
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const ev = currentEvent();
+      const divKey = state.activeTab;
+      const div = ev.divisions[divKey];
+
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+          <div onclick="closeSchedulerModal()" class="sheet-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"></div>
+          <div id="schedulerSheetPanel" class="sheet-panel relative z-10 w-full max-w-2xl bg-white rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div id="schedulerDragHandle" class="cursor-grab active:cursor-grabbing select-none pt-3 pb-2.5 px-5 bg-slate-900 text-white shrink-0">
+              <div class="w-12 h-1.5 rounded-full bg-slate-500 mx-auto mb-2.5"></div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold">${t.schedulerModalTitle} • ${escapeAttr(div.tabName[lang])}</h3>
+                  <p class="text-[11px] text-slate-300 mt-0.5">${t.schedulerModalHint}</p>
+                </div>
+                <button type="button" onclick="closeSchedulerModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0">
+                  ${t.closeModalBtn}
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-2.5 bg-slate-50 flex-1">
+              ${div.matches.map((m, idx) => `
+                <div
+                  draggable="true"
+                  ondragstart="onMatchDragStart(${idx})"
+                  ondragover="onMatchDragOver(event)"
+                  ondrop="onMatchDrop('${divKey}', ${idx})"
+                  class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex items-start gap-2.5"
+                >
+                  <div class="flex flex-col items-center gap-1 pt-0.5 shrink-0">
+                    <span class="text-[11px] font-extrabold text-slate-400">#${idx + 1}</span>
+                    <button
+                      type="button"
+                      onclick="moveMatchOrder('${divKey}', ${idx}, ${idx - 1})"
+                      ${idx === 0 ? "disabled" : ""}
+                      class="w-7 h-7 rounded-lg border text-xs font-bold ${idx === 0 ? "text-slate-300 border-slate-100 bg-slate-50" : "text-slate-700 border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200"}"
+                      title="เลื่อนขึ้น"
+                    >▲</button>
+                    <button
+                      type="button"
+                      onclick="moveMatchOrder('${divKey}', ${idx}, ${idx + 1})"
+                      ${idx === div.matches.length - 1 ? "disabled" : ""}
+                      class="w-7 h-7 rounded-lg border text-xs font-bold ${idx === div.matches.length - 1 ? "text-slate-300 border-slate-100 bg-slate-50" : "text-slate-700 border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200"}"
+                      title="เลื่อนลง"
+                    >▼</button>
+                  </div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
+                      <div class="font-bold text-sm text-slate-900">
+                        ${escapeAttr(m.home)} <span class="text-slate-400 font-normal mx-1">vs</span> ${escapeAttr(m.away)}
+                      </div>
+                      <label class="inline-flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
+                        <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${divKey}', ${idx}, 'done', this.checked)" />
+                        <span>${m.done ? t.done : t.pending}</span>
+                      </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span class="block text-[11px] font-semibold text-slate-500 mb-1">${t.dateLabel}</span>
+                        ${renderDatePickerHtml(divKey, idx, m.date)}
+                      </div>
+                      <div>
+                        <span class="block text-[11px] font-semibold text-slate-500 mb-1">${t.timeLabel}</span>
+                        ${renderTimePickerHtml(divKey, idx, m.time)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      attachSheetSwipeToClose();
     }
 
     function renderHome() {
@@ -714,12 +1038,12 @@
       document.getElementById("app").innerHTML = `
         <header class="bg-slate-900 text-white rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div class="flex-1">
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
-                ${isAdmin ? t.adminMode : t.viewerMode}
-              </span>
-            </div>
             ${isAdmin ? `
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  ${t.adminMode}
+                </span>
+              </div>
               <input type="text" value="${escapeAttr(state.portalTitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalTitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1.5 text-xl md:text-2xl font-bold text-white mb-1.5" />
               <input type="text" value="${escapeAttr(state.portalSubtitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalSubtitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1 text-sm text-slate-200" />
             ` : `
@@ -735,9 +1059,6 @@
             ` : ''}
             <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
             <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
-            <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-semibold ${isAdmin ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
-              ${isAdmin ? t.logoutAdmin : t.loginAdmin}
-            </button>
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
           </div>
         </header>
@@ -766,10 +1087,10 @@
 
       const tabsHtml = [
         ...divKeys.map(k => `
-          <button onclick="state.activeTab='${k}';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+          <button onclick="state.activeTab='${k}';showSchedulerModal=false;saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
             ${escapeAttr(ev.divisions[k].tabName[lang])}
           </button>`),
-        `<button onclick="state.activeTab='schedule';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+        `<button onclick="state.activeTab='schedule';showSchedulerModal=false;saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
           ${escapeAttr(hdr.scheduleTab)}
         </button>`
       ].join("");
@@ -883,17 +1204,27 @@
             </div>
 
             <div class="lg:col-span-5 bg-white rounded-xl shadow p-4">
-              <h2 class="text-lg font-bold mb-3">${escapeAttr(hdr.fixtures)} (${div.matches.length})</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-lg font-bold">${escapeAttr(hdr.fixtures)} (${div.matches.length})</h2>
+                ${isAdmin ? `
+                  <button type="button" onclick="openSchedulerModal()" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1">
+                    <span>↕️</span>
+                    <span>${t.openSchedulerBtn}</span>
+                  </button>
+                ` : ''}
+              </div>
               <div class="space-y-2.5">
                 ${div.matches.map((m, idx) => `
                   <div class="p-3 rounded-lg border ${m.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
                     <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 mb-1.5">
                       ${isAdmin ? `
                         <div class="flex flex-wrap items-center gap-1.5">
-                          <span>${t.dateLabel}:</span>
-                          <input type="text" value="${escapeAttr(m.date)}" onchange="updateScheduleMeta('${state.activeTab}', ${idx}, 'date', this.value)" class="border rounded px-1.5 py-0.5 text-xs text-slate-800 w-28" />
-                          <span>${t.timeLabel}:</span>
-                          <input type="text" value="${escapeAttr(m.time)}" onchange="updateScheduleMeta('${state.activeTab}', ${idx}, 'time', this.value)" class="border rounded px-1.5 py-0.5 text-xs text-slate-800 w-24" />
+                          <div class="inline-flex items-center gap-0.5 mr-1">
+                            <button type="button" onclick="moveMatchOrder('${state.activeTab}', ${idx}, ${idx - 1})" ${idx === 0 ? "disabled" : ""} class="w-5 h-5 rounded border text-[10px] font-bold ${idx === 0 ? "text-slate-300 border-slate-100" : "text-slate-700 border-slate-300 hover:bg-slate-100"}">▲</button>
+                            <button type="button" onclick="moveMatchOrder('${state.activeTab}', ${idx}, ${idx + 1})" ${idx === div.matches.length - 1 ? "disabled" : ""} class="w-5 h-5 rounded border text-[10px] font-bold ${idx === div.matches.length - 1 ? "text-slate-300 border-slate-100" : "text-slate-700 border-slate-300 hover:bg-slate-100"}">▼</button>
+                          </div>
+                          ${renderDatePickerHtml(state.activeTab, idx, m.date)}
+                          ${renderTimePickerHtml(state.activeTab, idx, m.time)}
                         </div>
                       ` : `
                         <span>${escapeAttr(m.date)} • ${escapeAttr(m.time)}</span>
@@ -949,8 +1280,10 @@
                   <tr class="border-b">
                     <td class="p-2 whitespace-nowrap">
                       ${isAdmin ? `
-                        <input type="text" value="${escapeAttr(m.date)}" onchange="updateScheduleMeta('${m.divKey}', ${m.idx}, 'date', this.value)" class="border rounded px-1.5 py-0.5 text-xs w-28 mr-1" />
-                        <input type="text" value="${escapeAttr(m.time)}" onchange="updateScheduleMeta('${m.divKey}', ${m.idx}, 'time', this.value)" class="border rounded px-1.5 py-0.5 text-xs w-24" />
+                        <div class="flex flex-wrap items-center gap-1">
+                          ${renderDatePickerHtml(m.divKey, m.idx, m.date)}
+                          ${renderTimePickerHtml(m.divKey, m.idx, m.time)}
+                        </div>
                       ` : `${escapeAttr(m.date)} (${escapeAttr(m.time)})`}
                     </td>
                     <td class="p-2 whitespace-nowrap">${escapeAttr(m.divName)}</td>
@@ -983,9 +1316,11 @@
               <button onclick="goHome()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white no-print">
                 ${t.backHome}
               </button>
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
-                ${isAdmin ? t.adminMode : t.viewerMode}
-              </span>
+              ${isAdmin ? `
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  ${t.adminMode}
+                </span>
+              ` : ''}
               <span class="text-xs px-2.5 py-0.5 rounded-full font-extrabold bg-blue-500/30 text-amber-300 border border-blue-400/40">
                 ${escapeAttr(ev.year)}
               </span>
@@ -1001,9 +1336,6 @@
             ` : ''}
             <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
             <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
-            <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-semibold ${isAdmin ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
-              ${isAdmin ? t.logoutAdmin : t.loginAdmin}
-            </button>
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
             <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">${t.print}</button>
             ${isAdmin ? `
@@ -1048,6 +1380,8 @@
       } else {
         renderHome();
       }
+      renderAdminFab();
+      renderSchedulerModal();
     }
 
     render();
