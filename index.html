@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tony Soccer Scores & Tournament Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -418,6 +420,54 @@
 
     let state = loadState();
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBP1O-V6iBHiPH9JOEp3OCD6QW7EIiYnQ",
+      authDomain: "tony-soccer-portal.firebaseapp.com",
+      databaseURL: "https://tony-soccer-portal-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tony-soccer-portal",
+      storageBucket: "tony-soccer-portal.firebasestorage.app",
+      messagingSenderId: "133935767472",
+      appId: "1:133935767472:web:ef010012be4993b54b0075",
+      measurementId: "G-M4T6LZTR0L"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const rtdbRef = firebase.database().ref("portal_state");
+    let isRemoteReady = false;
+
+    function syncToFirebase() {
+      rtdbRef.set(state).catch(err => console.error("Firebase save error:", err));
+    }
+
+    rtdbRef.on("value", (snapshot) => {
+      const remoteData = snapshot.val();
+      if (!remoteData) {
+        if (!isRemoteReady) {
+          isRemoteReady = true;
+          syncToFirebase();
+        }
+        return;
+      }
+      isRemoteReady = true;
+      if (isAdmin && hasUnsavedChanges) return;
+
+      const keepLang = state.lang;
+      const keepView = state.view;
+      const keepTab = state.activeTab;
+      const keepEvent = state.activeEventId;
+
+      state = normalizeState(remoteData);
+      state.lang = keepLang;
+      state.view = keepView;
+      state.activeTab = keepTab;
+      if (state.events.some(e => e.id === keepEvent)) {
+        state.activeEventId = keepEvent;
+      }
+      saveState();
+      if (isAdmin) adminSnapshot = JSON.stringify(state);
+      render();
+    });
+
     function currentEvent() {
       let ev = state.events.find(e => e.id === state.activeEventId);
       if (!ev) {
@@ -442,6 +492,7 @@
     function commitAdminChanges() {
       if (!isAdmin) return;
       saveState();
+      syncToFirebase();
       adminSnapshot = JSON.stringify(state);
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].savedChangesToast);
@@ -563,6 +614,7 @@
       state.activeEventId = newEv.id;
       showCreateModal = false;
       saveState();
+      syncToFirebase();
       adminSnapshot = JSON.stringify(state);
       hasUnsavedChanges = false;
       showToast(t.eventCreatedToast);
@@ -584,6 +636,7 @@
       ev.driveLabel.en = document.getElementById("edit_drive_lbl_en_" + eventId).value.trim() || ev.driveLabel.en;
       editingEventId = null;
       saveState();
+      syncToFirebase();
       adminSnapshot = JSON.stringify(state);
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].eventUpdatedToast);
@@ -603,6 +656,7 @@
         state.activeEventId = state.events[0].id;
       }
       saveState();
+      syncToFirebase();
       adminSnapshot = JSON.stringify(state);
       hasUnsavedChanges = false;
       render();
@@ -765,6 +819,13 @@
         });
       });
     }
+```[cite: 1, 9]
+
+---
+
+### ก้อนที่ 2: วางต่อท้ายก้อนที่ 1 จนจบไฟล์
+
+ในคำตอบถัดไปผมจะส่งก้อนที่ 2 (ตั้งแต่ `calcTable(divKey)` ลงไปจนถึง `</html>`) ให้ทันทีครับ — คุณต้องการรับก้อนที่ 2 ต่อเลยไหมครับ?
 
     function calcTable(divKey) {
       const ev = currentEvent();
@@ -1179,8 +1240,8 @@
                   </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="editingEventId=null;render()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
-                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">${t.saveBtn}</button>
+                  <button type="button" onclick="editingEventId=null;render()" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
+                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">${t.saveBtn}</button>
                 </div>
               </form>
             </div>
@@ -1188,413 +1249,375 @@
         }
 
         return `
-          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition border border-slate-200 p-6 flex flex-col justify-between gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-extrabold bg-blue-900 text-amber-300">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
                   ${escapeAttr(ev.year)}
                 </span>
                 ${isAdmin ? `
-                  <div class="flex items-center gap-1.5 no-print">
-                    <button onclick="editingEventId='${ev.id}';render()" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900">${t.editEventCard}</button>
-                    <button onclick="deleteEvent('${ev.id}')" class="px-2.5 py-1 rounded text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">${t.deleteEventBtn}</button>
+                  <div class="flex items-center gap-2 no-print">
+                    <button type="button" onclick="editingEventId='${ev.id}';render()" class="text-xs font-semibold text-indigo-600 hover:underline">${t.editEventCard}</button>
+                    <button type="button" onclick="deleteEvent('${ev.id}')" class="text-xs font-semibold text-rose-600 hover:underline">${t.deleteEventBtn}</button>
                   </div>
-                ` : ''}
+                ` : ""}
               </div>
-              <h2 class="text-xl font-bold text-slate-900 leading-snug">${escapeAttr(ev.title[lang])}</h2>
-              <p class="text-sm text-slate-500 mt-1.5">${escapeAttr(ev.subtitle[lang])}</p>
+              <h2 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeAttr(ev.title[lang])}</h2>
+              <p class="text-xs text-slate-500 mt-1">${escapeAttr(ev.subtitle[lang])}</p>
             </div>
 
-            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-2 border-t border-slate-100">
-              <button onclick="openEvent('${ev.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm text-center shadow-sm">
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="openEvent('${ev.id}')"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition text-center"
+              >
                 ${t.enterEvent}
               </button>
+
               ${hasDrive ? `
-                <a href="${escapeAttr(ev.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-1.5 shadow-sm">
-                  <span>📷</span>
+                <a
+                  href="${escapeAttr(ev.driveUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full py-2 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                >
+                  <span>📁</span>
                   <span>${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}</span>
                 </a>
-              ` : (isAdmin ? `
-                <button onclick="editingEventId='${ev.id}';render()" class="px-3 py-2.5 rounded-xl border border-dashed border-amber-400 bg-amber-50/60 text-amber-900 hover:bg-amber-100 text-xs font-bold">
-                  + ${t.driveUrlLabel}
-                </button>
-              ` : '')}
+              ` : `
+                <div class="w-full py-2 px-3 rounded-xl bg-slate-50 text-slate-400 border border-dashed border-slate-200 text-xs text-center">
+                  ${t.noPhotos}
+                </div>
+              `}
             </div>
           </div>
         `;
       }).join("");
 
-      document.getElementById("app").innerHTML = `
-        <header class="bg-slate-900 text-white rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div class="flex-1">
-            ${isAdmin ? `
-              <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  ${t.adminMode}
-                </span>
-                ${hasUnsavedChanges ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">${t.unsavedHint}</span>` : ''}
-              </div>
-              <input type="text" value="${escapeAttr(state.portalTitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalTitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1.5 text-xl md:text-2xl font-bold text-white mb-1.5" />
-              <input type="text" value="${escapeAttr(state.portalSubtitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalSubtitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1 text-sm text-slate-200" />
-            ` : `
-              <h1 class="text-2xl md:text-3xl font-bold">${escapeAttr(state.portalTitle[lang])}</h1>
-              <p class="text-slate-300 text-sm mt-1.5">${escapeAttr(state.portalSubtitle[lang])}</p>
-            `}
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            ${isAdmin ? `
-              <button onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 shadow">
-                ${t.createEventBtn}
-              </button>
-            ` : ''}
-            ${renderLangSwitchHtml()}
-            <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
-            ${renderAdminSaveCancelHtml()}
-          </div>
-        </header>
+      return `
+        <div class="bg-slate-900 text-white rounded-2xl p-6 mb-6 shadow">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="flex-1 min-w-[260px]">
+              ${isAdmin ? `
+                <div class="space-y-2 mb-2">
+                  <input
+                    type="text"
+                    value="${escapeAttr(state.portalTitle[lang])}"
+                    onchange="updatePortalBanner('${lang}', 'portalTitle', this.value)"
+                    class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-3 py-1.5 text-lg font-extrabold"
+                  />
+                  <input
+                    type="text"
+                    value="${escapeAttr(state.portalSubtitle[lang])}"
+                    onchange="updatePortalBanner('${lang}', 'portalSubtitle', this.value)"
+                    class="w-full bg-slate-800 text-slate-200 border border-slate-600 rounded-lg px-3 py-1 text-xs"
+                  />
+                </div>
+              ` : `
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">${escapeAttr(state.portalTitle[lang])}</h1>
+                <p class="text-slate-300 text-sm mt-1">${escapeAttr(state.portalSubtitle[lang])}</p>
+              `}
+            </div>
 
-        ${isAdmin ? `
-          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 mb-5 text-sm font-medium no-print flex flex-wrap items-center justify-between gap-2">
-            <span>${t.adminHomeBanner}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="cancelAdminChanges()" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
-                ${t.cancelBtn}
-              </button>
-              <button type="button" onclick="commitAdminChanges()" class="px-3.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                ${t.saveBtn}
-              </button>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              ${renderLangSwitchHtml()}
+              ${renderAdminSaveCancelHtml()}
+              ${isAdmin ? `
+                <button type="button" onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-1.5 rounded text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950">
+                  ${t.createEventBtn}
+                </button>
+              ` : ""}
             </div>
           </div>
-        ` : ''}
+
+          ${isAdmin ? `
+            <div class="mt-4 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-300">
+              <span>${t.adminHomeBanner}</span>
+              ${hasUnsavedChanges ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">● ${t.unsavedHint}</span>` : ""}
+            </div>
+          ` : ""}
+        </div>
 
         ${createModalHtml}
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           ${cardsHtml}
         </div>
       `;
     }
 
-    function renderEvent() {
+    function renderEventDetail() {
       const t = I18N[state.lang];
       const lang = state.lang;
       const ev = currentEvent();
-      const hdr = ev.headers[lang];
-      const divKeys = ["60", "65", "70", "75"];
+      const h = ev.headers[lang];
+      const isScheduleTab = state.activeTab === "schedule";
+      const activeDivKey = isScheduleTab ? "60" : state.activeTab;
+      const activeDiv = ev.divisions[activeDivKey];
       const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
 
-      const tabsHtml = [
-        ...divKeys.map(k => `
-          <button onclick="state.activeTab='${k}';showSchedulerModal=false;if(!isAdmin)saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
-            ${escapeAttr(ev.divisions[k].tabName[lang])}
-          </button>`),
-        `<button onclick="state.activeTab='schedule';showSchedulerModal=false;if(!isAdmin)saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
-          ${escapeAttr(hdr.scheduleTab)}
-        </button>`
-      ].join("");
-
-      const headerEditorHtml = isAdmin ? `
-        <details class="bg-white rounded-xl shadow p-4 mb-5 no-print border border-indigo-200">
-          <summary class="cursor-pointer font-bold text-sm text-indigo-800">${t.headerSettings}</summary>
-          <div class="mt-3 pt-3 border-t border-slate-200 space-y-3 text-xs">
-            ${state.activeTab !== "schedule" ? `
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">${t.divTitleLabel}</label>
-                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].name[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'name', this.value)" class="w-full border rounded px-2.5 py-1.5" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">${t.divTabLabel}</label>
-                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].tabName[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'tabName', this.value)" class="w-full border rounded px-2.5 py-1.5" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">${t.divVenueLabel}</label>
-                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].venue[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'venue', this.value)" class="w-full border rounded px-2.5 py-1.5" />
-                </div>
-              </div>
-            ` : ''}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      const standingsHtml = !isScheduleTab ? (() => {
+        const rows = calcTable(activeDivKey);
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-standings-section">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">${t.fixturesTitleLabel}</label>
-                <input type="text" value="${escapeAttr(hdr.fixtures)}" onchange="updateHeaderField('fixtures', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+                <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(activeDiv.name[lang])}</h2>
+                <p class="text-xs text-slate-500">${escapeAttr(activeDiv.venue[lang])}</p>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">${t.scheduleTabLabel}</label>
-                <input type="text" value="${escapeAttr(hdr.scheduleTab)}" onchange="updateHeaderField('scheduleTab', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+              <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+                ${t.win} ${ev.points.win} ${t.ptsLabel} • ${t.draw} ${ev.points.draw} ${t.ptsLabel} • ${t.loss} ${ev.points.loss} ${t.ptsLabel}
               </div>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">${t.colHeadersLabel}</label>
-              <div class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-2">
-                ${["rank","team","p","w","d","l","gf","ga","gd","pts"].map(colKey => `
-                  <input type="text" value="${escapeAttr(hdr[colKey])}" onchange="updateHeaderField('${colKey}', this.value)" class="border rounded px-2 py-1 text-center font-semibold" />
-                `).join("")}
-              </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-xs">
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.rank)}</th>
+                    <th class="py-2.5 px-3">${escapeAttr(h.team)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.p)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.w)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.d)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.l)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.gf)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.ga)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.gd)}</th>
+                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.pts)}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map((r, idx) => `
+                    <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
+                      <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+                      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(r.team)}</td>
+                      <td class="py-2.5 px-3 text-center">${r.p}</td>
+                      <td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">${r.w}</td>
+                      <td class="py-2.5 px-3 text-center text-slate-600">${r.d}</td>
+                      <td class="py-2.5 px-3 text-center text-rose-700 font-semibold">${r.l}</td>
+                      <td class="py-2.5 px-3 text-center">${r.gf}</td>
+                      <td class="py-2.5 px-3 text-center">${r.ga}</td>
+                      <td class="py-2.5 px-3 text-center font-semibold ${r.gd > 0 ? "text-emerald-700" : r.gd < 0 ? "text-rose-700" : "text-slate-600"}">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
+                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${r.pts}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
             </div>
           </div>
-        </details>
+        `;
+      })() : "";
+
+      const fixturesHtml = !isScheduleTab ? `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-fixtures-section">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(h.fixtures)} • ${escapeAttr(activeDiv.tabName[lang])}</h2>
+            ${isAdmin ? `
+              <button type="button" onclick="openSchedulerModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
+                🗓 ${t.openSchedulerBtn}
+              </button>
+            ` : ""}
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${activeDiv.matches.map((m, idx) => `
+              <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
+                <div class="text-xs text-slate-500 min-w-[155px]">
+                  <div class="font-bold text-slate-700">${escapeAttr(m.date)}</div>
+                  <div>${escapeAttr(m.time)}</div>
+                </div>
+                <div class="flex-1 min-w-[220px] flex items-center justify-center gap-3 text-sm">
+                  <span class="font-bold text-slate-900 text-right flex-1">${escapeAttr(m.home)}</span>
+                  <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
+                    <span class="text-slate-400 font-bold">:</span>
+                    ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
+                  </div>
+                  <span class="font-bold text-slate-900 text-left flex-1">${escapeAttr(m.away)}</span>
+                </div>
+                <div class="min-w-[95px] text-right">
+                  ${isAdmin ? `
+                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${m.done ? "text-emerald-700" : "text-slate-400"}">
+                      <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${activeDivKey}', ${idx}, 'done', this.checked)" />
+                      <span>${m.done ? t.done : t.pending}</span>
+                    </label>
+                  ` : `
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                      ${m.done ? t.done : t.pending}
+                    </span>
+                  `}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
       ` : "";
 
-      let bodyHtml = "";
-      if (state.activeTab !== "schedule") {
-        const div = ev.divisions[state.activeTab];
-        const table = calcTable(state.activeTab);
-
-        const teamEditorHtml = isAdmin ? `
-          <div class="mt-4 pt-4 border-t border-slate-200 no-print">
-            <h3 class="text-sm font-bold text-slate-800 mb-2">${t.teamSettings}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${div.teams.map((teamName, tIdx) => `
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-semibold text-slate-500 w-5">${tIdx + 1}.</span>
-                  <input type="text" value="${escapeAttr(teamName)}" placeholder="${t.teamPlaceholder}" onchange="updateTeamName('${state.activeTab}', ${tIdx}, this.value)" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white" />
+      const dailyScheduleHtml = isScheduleTab ? (() => {
+        const allItems = [];
+        Object.entries(ev.divisions).forEach(([dk, dv]) => {
+          dv.matches.forEach(m => {
+            allItems.push({ ...m, divKey: dk, divLabel: dv.tabName[lang], venue: dv.venue[lang] });
+          });
+        });
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+            <div class="px-5 py-4 border-b border-slate-200">
+              <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(h.scheduleTab)} (${escapeAttr(ev.year)})</h2>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${allItems.map(item => `
+                <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
+                  <div class="text-xs min-w-[165px]">
+                    <div class="font-bold text-slate-800">${escapeAttr(item.date)}</div>
+                    <div class="text-slate-500">${escapeAttr(item.time)}</div>
+                  </div>
+                  <div class="flex-1 min-w-[220px] flex items-center justify-center gap-2 text-sm">
+                    <span class="font-bold text-slate-900 text-right flex-1">${escapeAttr(item.home)}</span>
+                    <span class="px-2.5 py-0.5 rounded bg-slate-100 font-extrabold text-slate-800">
+                      ${item.done ? `${item.hScore} : ${item.aScore}` : "vs"}
+                    </span>
+                    <span class="font-bold text-slate-900 text-left flex-1">${escapeAttr(item.away)}</span>
+                  </div>
+                  <div class="text-right min-w-[130px]">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeAttr(item.divLabel)}</span>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(item.venue)}</div>
+                  </div>
                 </div>
               `).join("")}
             </div>
           </div>
-        ` : "";
+        `;
+      })() : "";
 
-        bodyHtml = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 bg-white rounded-xl shadow p-4 print-standings-section">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-lg font-bold">${escapeAttr(div.name[lang])} (${escapeAttr(ev.year)})</h2>
-                <span class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600">${escapeAttr(div.venue[lang])}</span>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm border-collapse">
-                  <thead>
-                    <tr class="bg-slate-800 text-white">
-                      <th class="p-2 text-center">${escapeAttr(hdr.rank)}</th>
-                      <th class="p-2 text-left">${escapeAttr(hdr.team)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.p)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.w)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.d)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.l)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.gf)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.ga)}</th>
-                      <th class="p-2 text-center">${escapeAttr(hdr.gd)}</th>
-                      <th class="p-2 text-center font-bold">${escapeAttr(hdr.pts)}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${table.map((r, i) => {
-                      const rowCls = i === 0 ? 'bg-amber-50 font-semibold' : (i < 3 ? 'bg-sky-50/50' : '');
-                      const gdCls = r.gd > 0 ? 'text-emerald-700 font-semibold' : (r.gd < 0 ? 'text-rose-700' : 'text-slate-600');
-                      return `
-                        <tr class="border-b ${rowCls}">
-                          <td class="p-2 text-center">${i + 1}</td>
-                          <td class="p-2">${escapeAttr(r.team)}</td>
-                          <td class="p-2 text-center">${r.p}</td>
-                          <td class="p-2 text-center">${r.w}</td>
-                          <td class="p-2 text-center">${r.d}</td>
-                          <td class="p-2 text-center">${r.l}</td>
-                          <td class="p-2 text-center">${r.gf}</td>
-                          <td class="p-2 text-center">${r.ga}</td>
-                          <td class="p-2 text-center ${gdCls}">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
-                          <td class="p-2 text-center font-bold text-blue-700">${r.pts}</td>
-                        </tr>`;
-                    }).join("")}
-                  </tbody>
-                </table>
-              </div>
-              ${teamEditorHtml}
-            </div>
-
-            <div class="lg:col-span-5 bg-white rounded-xl shadow p-4 print-fixtures-section">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-lg font-bold">${escapeAttr(hdr.fixtures)} (${div.matches.length})</h2>
-                ${isAdmin ? `
-                  <button type="button" onclick="openSchedulerModal()" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1">
-                    <span>✥</span>
-                    <span>${t.openSchedulerBtn}</span>
-                  </button>
-                ` : ''}
-              </div>
-              <div class="space-y-2.5">
-                ${div.matches.map((m, idx) => `
-                  <div class="p-3 rounded-lg border ${m.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
-                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 mb-1.5">
-                      ${isAdmin ? `
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <div class="inline-flex items-center gap-0.5 mr-1">
-                            <button type="button" onclick="moveMatchOrder('${state.activeTab}', ${idx}, ${idx - 1})" ${idx === 0 ? "disabled" : ""} class="w-5 h-5 rounded border text-[10px] font-bold ${idx === 0 ? "text-slate-300 border-slate-100" : "text-slate-700 border-slate-300 hover:bg-slate-100"}">▲</button>
-                            <button type="button" onclick="moveMatchOrder('${state.activeTab}', ${idx}, ${idx + 1})" ${idx === div.matches.length - 1 ? "disabled" : ""} class="w-5 h-5 rounded border text-[10px] font-bold ${idx === div.matches.length - 1 ? "text-slate-300 border-slate-100" : "text-slate-700 border-slate-300 hover:bg-slate-100"}">▼</button>
-                          </div>
-                          ${renderDatePickerHtml(state.activeTab, idx, m.date)}
-                          ${renderTimePickerHtml(state.activeTab, idx, m.time)}
-                        </div>
-                      ` : `
-                        <span>${escapeAttr(m.date)} • ${escapeAttr(m.time)}</span>
-                      `}
-                      ${isAdmin ? `
-                        <label class="inline-flex items-center gap-1 cursor-pointer">
-                          <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${state.activeTab}', ${idx}, 'done', this.checked)" />
-                          <span>${m.done ? t.done : t.pending}</span>
-                        </label>
-                      ` : `
-                        <span class="px-2 py-0.5 rounded text-[11px] font-medium ${m.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-                          ${m.done ? t.done : t.pending}
-                        </span>
-                      `}
-                    </div>
-                    <div class="grid grid-cols-12 items-center gap-1 text-sm">
-                      <div class="col-span-4 font-medium truncate">${escapeAttr(m.home)}</div>
-                      <div class="col-span-4 flex items-center justify-center gap-1">
-                        ${renderScoreControl(state.activeTab, idx, 'hScore', m.hScore)}
-                        <span class="font-bold text-slate-400">:</span>
-                        ${renderScoreControl(state.activeTab, idx, 'aScore', m.aScore)}
-                      </div>
-                      <div class="col-span-4 font-medium text-right truncate">${escapeAttr(m.away)}</div>
-                    </div>
-                  </div>`).join("")}
-              </div>
-            </div>
-          </div>`;
-      } else {
-        const all = [];
-        divKeys.forEach(k => {
-          ev.divisions[k].matches.forEach((m, idx) => {
-            all.push({ ...m, divKey: k, idx, divName: ev.divisions[k].tabName[lang], venue: ev.divisions[k].venue[lang] });
-          });
-        });
-        all.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
-        bodyHtml = `
-          <div class="bg-white rounded-xl shadow p-4 overflow-x-auto print-fixtures-section">
-            <h2 class="text-lg font-bold mb-3">${escapeAttr(hdr.scheduleTab)} (${escapeAttr(ev.year)})</h2>
-            <table class="w-full text-sm border-collapse">
-              <thead>
-                <tr class="bg-slate-800 text-white">
-                  <th class="p-2 text-left">Day / Time</th>
-                  <th class="p-2 text-left">Division</th>
-                  <th class="p-2 text-right">Home</th>
-                  <th class="p-2 text-center">Score</th>
-                  <th class="p-2 text-left">Away</th>
-                  <th class="p-2 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${all.map(m => `
-                  <tr class="border-b">
-                    <td class="p-2 whitespace-nowrap">
-                      ${isAdmin ? `
-                        <div class="flex flex-wrap items-center gap-1">
-                          ${renderDatePickerHtml(m.divKey, m.idx, m.date)}
-                          ${renderTimePickerHtml(m.divKey, m.idx, m.time)}
-                        </div>
-                      ` : `${escapeAttr(m.date)} (${escapeAttr(m.time)})`}
-                    </td>
-                    <td class="p-2 whitespace-nowrap">${escapeAttr(m.divName)}</td>
-                    <td class="p-2 text-right font-medium">${escapeAttr(m.home)}</td>
-                    <td class="p-2 text-center whitespace-nowrap">
-                      ${renderScoreControl(m.divKey, m.idx, 'hScore', m.hScore)}
-                      <span class="mx-1 font-bold text-slate-400">:</span>
-                      ${renderScoreControl(m.divKey, m.idx, 'aScore', m.aScore)}
-                    </td>
-                    <td class="p-2 font-medium">${escapeAttr(m.away)}</td>
-                    <td class="p-2 text-center">
-                      ${isAdmin ? `
-                        <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${m.divKey}', ${m.idx}, 'done', this.checked)" />
-                      ` : `
-                        <span class="px-2 py-0.5 rounded text-xs ${m.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-                          ${m.done ? t.done : t.pending}
-                        </span>
-                      `}
-                    </td>
-                  </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>`;
-      }
-
-      document.getElementById("app").innerHTML = `
-        <header class="bg-slate-900 text-white rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      const adminEditorBoxHtml = (isAdmin && !isScheduleTab) ? `
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 no-print space-y-5 text-sm">
           <div>
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-              <button onclick="goHome()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white no-print">
-                ${t.backHome}
-              </button>
-              ${isAdmin ? `
-                <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  ${t.adminMode}
-                </span>
-                ${hasUnsavedChanges ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">${t.unsavedHint}</span>` : ''}
-              ` : ''}
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-extrabold bg-blue-500/30 text-amber-300 border border-blue-400/40">
-                ${escapeAttr(ev.year)}
-              </span>
+            <h3 class="text-sm font-extrabold text-indigo-900 mb-2.5">${t.headerSettings}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTitleLabel}</label>
+                <input type="text" value="${escapeAttr(activeDiv.name[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'name', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTabLabel}</label>
+                <input type="text" value="${escapeAttr(activeDiv.tabName[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'tabName', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divVenueLabel}</label>
+                <input type="text" value="${escapeAttr(activeDiv.venue[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'venue', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.fixturesTitleLabel}</label>
+                <input type="text" value="${escapeAttr(h.fixtures)}" onchange="updateHeaderField('fixtures', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scheduleTabLabel}</label>
+                <input type="text" value="${escapeAttr(h.scheduleTab)}" onchange="updateHeaderField('scheduleTab', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+              </div>
             </div>
-            <h1 class="text-xl md:text-2xl font-bold">${escapeAttr(ev.title[lang])} (${escapeAttr(ev.year)})</h1>
-            <p class="text-slate-300 text-sm mt-1">${escapeAttr(ev.subtitle[lang])}</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            ${hasDrive ? `
-              <a href="${escapeAttr(ev.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">
-                📷 ${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}
-              </a>
-            ` : ''}
-            ${renderLangSwitchHtml()}
-            <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
 
-            <div class="relative inline-block">
-              <button type="button" onclick="showPrintMenu=!showPrintMenu;render()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">
-                ${t.print} ▾
-              </button>
-              ${showPrintMenu ? `
-                <div class="absolute right-0 mt-1.5 w-60 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-semibold">
-                  <button type="button" onclick="triggerPrintMode('standings')" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 text-blue-900">
-                    ${t.printStandings}
-                  </button>
-                  <button type="button" onclick="triggerPrintMode('fixtures')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-900">
-                    ${t.printFixtures}
-                  </button>
-                  <button type="button" onclick="triggerPrintMode('all')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 text-slate-800 border-t border-slate-100">
-                    ${t.printAll}
-                  </button>
-                </div>
-              ` : ''}
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-sm font-extrabold text-indigo-900 mb-2.5">${t.teamSettings}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              ${activeDiv.teams.map((tm, tIdx) => `
+                <input
+                  type="text"
+                  value="${escapeAttr(tm)}"
+                  placeholder="${t.teamPlaceholder}"
+                  onchange="updateTeamName('${activeDivKey}', ${tIdx}, this.value)"
+                  class="border rounded-lg px-3 py-1.5 font-semibold"
+                />
+              `).join("")}
             </div>
-
-            ${renderAdminSaveCancelHtml()}
-          </div>
-        </header>
-
-        ${headerEditorHtml}
-
-        <div class="bg-white rounded-xl shadow p-4 mb-5 flex flex-wrap items-center justify-between gap-4 no-print">
-          <div class="flex flex-wrap gap-2">${tabsHtml}</div>
-          <div class="flex flex-wrap items-center gap-3 text-sm">
-            <label class="flex items-center gap-1">${t.win}:
-              ${isAdmin
-                ? `<input type="number" value="${ev.points.win}" onchange="currentEvent().points.win=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${ev.points.win}</span>`}
-              ${t.ptsLabel}
-            </label>
-            <label class="flex items-center gap-1">${t.draw}:
-              ${isAdmin
-                ? `<input type="number" value="${ev.points.draw}" onchange="currentEvent().points.draw=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${ev.points.draw}</span>`}
-              ${t.ptsLabel}
-            </label>
-            <label class="flex items-center gap-1">${t.loss}:
-              ${isAdmin
-                ? `<input type="number" value="${ev.points.loss}" onchange="currentEvent().points.loss=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${ev.points.loss}</span>`}
-              ${t.ptsLabel}
-            </label>
           </div>
         </div>
+      ` : "";
 
-        ${bodyHtml}
+      return `
+        <div class="bg-slate-900 text-white rounded-2xl p-6 mb-5 shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3 no-print">
+            <button type="button" onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+              ${t.backHome}
+            </button>
+            <div class="flex flex-wrap items-center gap-2 relative">
+              ${renderLangSwitchHtml()}
+              ${renderAdminSaveCancelHtml()}
+              <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">
+                ${t.share}
+              </button>
+              <div class="relative">
+                <button type="button" onclick="showPrintMenu=!showPrintMenu;render()" class="px-3 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+                  ${t.print} ▾
+                </button>
+                ${showPrintMenu ? `
+                  <div class="absolute right-0 mt-1.5 w-60 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-bold">
+                    <button type="button" onclick="triggerPrintMode('all')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printAll}</button>
+                    <button type="button" onclick="triggerPrintMode('standings')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printStandings}</button>
+                    <button type="button" onclick="triggerPrintMode('fixtures')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printFixtures}</button>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 mb-1.5">${escapeAttr(ev.year)}</span>
+              <h1 class="text-xl md:text-2xl font-extrabold">${escapeAttr(ev.title[lang])}</h1>
+              <p class="text-xs md:text-sm text-slate-300 mt-1">${escapeAttr(ev.subtitle[lang])}</p>
+            </div>
+            ${hasDrive ? `
+              <a
+                href="${escapeAttr(ev.driveUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="no-print px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5"
+              >
+                <span>📁</span>
+                <span>${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}</span>
+              </a>
+            ` : ""}
+          </div>
+
+          ${isAdmin ? `
+            <div class="mt-4 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-300 no-print">
+              <span>${t.adminHomeBanner}</span>
+              ${hasUnsavedChanges ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">● ${t.unsavedHint}</span>` : ""}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5 no-print">
+          ${["60", "65", "70", "75"].map(dk => `
+            <button
+              type="button"
+              onclick="state.activeTab='${dk}';renderSchedulerModal();render()"
+              class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition ${state.activeTab === dk ? "bg-slate-900 text-white shadow" : "bg-white text-slate-700 hover:bg-slate-200 border border-slate-200"}"
+            >
+              ${escapeAttr(ev.divisions[dk].tabName[lang])}
+            </button>
+          `).join("")}
+          <button
+            type="button"
+            onclick="state.activeTab='schedule';showSchedulerModal=false;renderSchedulerModal();render()"
+            class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition ${state.activeTab === "schedule" ? "bg-indigo-600 text-white shadow" : "bg-white text-indigo-700 hover:bg-indigo-50 border border-indigo-200"}"
+          >
+            ${escapeAttr(h.scheduleTab)}
+          </button>
+        </div>
+
+        ${adminEditorBoxHtml}
+        ${standingsHtml}
+        ${fixturesHtml}
+        ${dailyScheduleHtml}
       `;
     }
 
     function render() {
-      if (state.view === "event") {
-        renderEvent();
-      } else {
-        renderHome();
-      }
+      const appEl = document.getElementById("app");
+      if (!appEl) return;
+      appEl.innerHTML = state.view === "event" ? renderEventDetail() : renderHome();
       renderAdminFab();
       renderSchedulerModal();
     }
