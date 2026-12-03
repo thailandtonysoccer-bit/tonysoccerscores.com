@@ -8,17 +8,12 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
+      body { background: #fff !important; padding-bottom: 0 !important; }
+      body.print-standings-only .print-fixtures-section { display: none !important; }
+      body.print-fixtures-only .print-standings-section { display: none !important; }
     }
-    .sheet-backdrop {
-      transition: opacity 0.2s ease;
-    }
-    .sheet-panel {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      touch-action: pan-y;
-    }
-    .sheet-panel.dragging {
-      transition: none !important;
+    .floating-popup {
+      touch-action: none;
     }
   </style>
 </head>
@@ -42,31 +37,8 @@
       { day: 6, label: "6 ธ.ค. / Dec 6" }
     ];
 
-    const TIME_PRESETS = [
-      "07:30-09:00",
-      "08:00-09:30",
-      "08:00-09:40",
-      "08:30-10:00",
-      "09:05-10:35",
-      "09:40-11:10",
-      "09:40-11:20",
-      "10:10-11:40",
-      "10:15-11:45",
-      "10:40-12:10",
-      "11:20-12:50",
-      "11:45-13:25",
-      "11:55-13:25",
-      "12:15-13:45",
-      "13:00-14:30",
-      "13:35-15:05",
-      "13:50-15:20",
-      "14:40-16:10",
-      "15:15-16:45",
-      "15:25-16:55",
-      "16:20-17:50",
-      "16:55-18:25",
-      "17:00-18:30"
-    ];
+    const HOURS_00_24 = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, "0"));
+    const MINUTES_00_60 = Array.from({ length: 61 }, (_, i) => String(i).padStart(2, "0"));
 
     const BASE_DIVISIONS = {
       "60": {
@@ -220,19 +192,20 @@
         eventYearLabel: "ปีที่แข่งขัน (เช่น 2026, 2027)",
         eventSubThLabel: "รายละเอียด / วันที่จัดงาน (ไทย)",
         eventSubEnLabel: "รายละเอียด / วันที่จัดงาน (อังกฤษ)",
-        driveUrlLabel: "ลิงก์ Google Drive สำหรับให้ลูกค้าดูภาพ",
+        driveUrlLabel: "แปะลิงก์ Google Drive รูปภาพ",
         driveLabelThInput: "ข้อความปุ่มดูภาพ (ไทย)",
         driveLabelEnInput: "ข้อความปุ่มดูภาพ (อังกฤษ)",
         copyFromLabel: "คัดลอกโครงสร้างรุ่นและตารางแข่งจาก:",
         blankTemplate: "โครงสร้างมาตรฐาน 4 รุ่น (60/65/70/75) เริ่มต้น 0:0",
         saveCreateBtn: "บันทึกและสร้างรายการ",
+        doneBtn: "เสร็จสิ้น",
         cancelBtn: "ยกเลิก",
-        editEventCard: "แก้ไขข้อมูลรายการ / ลิงก์ Drive",
+        editEventCard: "แปะลิงก์ Drive / แก้ไขรายการ",
         deleteEventBtn: "ลบรายการนี้",
         confirmDeleteEvent: "ต้องการลบรายการแข่งขันนี้ใช่หรือไม่?",
         cannotDeleteLast: "ต้องมีรายการแข่งขันอย่างน้อย 1 รายการ",
         eventCreatedToast: "สร้างรายการและปีแข่งขันใหม่เรียบร้อยแล้ว",
-        eventUpdatedToast: "บันทึกข้อมูลรายการเรียบร้อยแล้ว",
+        eventUpdatedToast: "บันทึกข้อมูลและลิงก์เรียบร้อยแล้ว",
         win: "ชนะ", draw: "เสมอ", loss: "แพ้", ptsLabel: "แต้ม",
         teamSettings: "ตั้งค่ารายชื่อทีมในรุ่นนี้",
         headerSettings: "ตั้งค่าชื่อหัวข้อตาราง & ชื่อรุ่น (เฉพาะแอดมิน)",
@@ -244,21 +217,27 @@
         colHeadersLabel: "หัวคอลัมน์ตารางคะแนน (อันดับ / ทีม / แข่ง / ชนะ / เสมอ / แพ้ / ได้ / เสีย / ต่าง / คะแนน)",
         teamPlaceholder: "ชื่อทีม",
         dateLabel: "วัน/เดือน",
-        timeLabel: "เวลา",
-        done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF", share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตผลแข่ง",
+        timeLabel: "เวลาแข่ง",
+        hourLabel: "ชม.",
+        minLabel: "นาที",
+        done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF",
+        printAll: "พิมพ์ทั้งหมด (คะแนน + โปรแกรมแข่ง)",
+        printStandings: "แยกพิมพ์: เฉพาะตารางคะแนน",
+        printFixtures: "แยกพิมพ์: เฉพาะโปรแกรมแข่ง",
+        share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตผลแข่ง",
         copied: "คัดลอกลิงก์พร้อมข้อมูลล่าสุดแล้ว",
         copyFailed: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากแถบที่อยู่",
         viewerMode: "ออกจากโหมดแอดมินแล้ว",
-        adminMode: "โหมดแอดมิน (สร้างรายการ แก้ชื่อตาราง และอัปเดตผลได้)",
+        adminMode: "โหมดแอดมิน",
         loginAdmin: "เข้าโหมดแอดมิน",
-        logoutAdmin: "ล็อกแอดมิน",
+        logoutAdmin: "เสร็จสิ้น / ล็อกแอดมิน",
         pinPrompt: "กรุณาใส่รหัส PIN แอดมิน:",
         wrongPin: "รหัส PIN ไม่ถูกต้อง",
-        adminHomeBanner: "คุณอยู่ในโหมดแอดมิน: สามารถสร้างรายการแข่งขันและปีใหม่ แก้ไขชื่อรายการ และแปะลิงก์ Google Drive รูปภาพให้ลูกค้าได้",
-        openSchedulerBtn: "จัดโปรแกรมแข่ง (เลื่อน/เลือกเวลา)",
-        schedulerModalTitle: "จัดเรียงโปรแกรมแข่ง & เลือกวัน/เวลา",
-        schedulerModalHint: "ลากแถบด้านบนลงเพื่อปิด • เลื่อนสลับลำดับคู่แข่ง หรือคลิกเลือกวัน-เดือน-เวลาได้เลย",
-        customInputOption: "พิมพ์กำหนดเอง...",
+        adminHomeBanner: "โหมดแอดมิน: แปะลิงก์ Google Drive รูปภาพ แก้ไขรายการ หรือสร้างปีแข่งขันใหม่ได้ แล้วกด 'เสร็จสิ้น' เมื่อเรียบร้อย",
+        openSchedulerBtn: "ป๊อปอัพจัดโปรแกรมแข่ง",
+        schedulerModalTitle: "ป๊อปอัพจัดโปรแกรมแข่ง (ลากย้ายได้)",
+        schedulerModalHint: "ลากแถบหัวป๊อปอัพเพื่อเลื่อนตำแหน่ง • กด ▲/▼ สลับคู่แข่ง • เลือกวัน/เดือน และ ชม.-นาที",
+        customInputOption: "กำหนดเอง...",
         closeModalBtn: "เสร็จสิ้น"
       },
       en: {
@@ -273,19 +252,20 @@
         eventYearLabel: "Tournament Year (e.g. 2026, 2027)",
         eventSubThLabel: "Details / Dates (Thai)",
         eventSubEnLabel: "Details / Dates (English)",
-        driveUrlLabel: "Google Drive Link for Client Photos",
+        driveUrlLabel: "Google Drive Photo Link",
         driveLabelThInput: "Photo Button Label (Thai)",
         driveLabelEnInput: "Photo Button Label (English)",
         copyFromLabel: "Copy divisions & fixtures structure from:",
         blankTemplate: "Standard 4-Division Template (60/65/70/75) at 0:0",
         saveCreateBtn: "Save & Create Tournament",
+        doneBtn: "Done",
         cancelBtn: "Cancel",
-        editEventCard: "Edit Tournament / Drive Link",
+        editEventCard: "Drive Link / Edit Event",
         deleteEventBtn: "Delete",
         confirmDeleteEvent: "Delete this tournament event?",
         cannotDeleteLast: "At least one tournament event must remain",
         eventCreatedToast: "New tournament and year created",
-        eventUpdatedToast: "Tournament details saved",
+        eventUpdatedToast: "Tournament details and link saved",
         win: "Win", draw: "Draw", loss: "Loss", ptsLabel: "Pts",
         teamSettings: "Edit Division Teams",
         headerSettings: "Edit Table Titles & Column Headers (Admin Only)",
@@ -297,20 +277,26 @@
         colHeadersLabel: "Standings Column Headers (# / Team / P / W / D / L / GF / GA / GD / PTS)",
         teamPlaceholder: "Team name",
         dateLabel: "Date/Month",
-        timeLabel: "Time",
-        done: "Completed", pending: "Upcoming", print: "Print / PDF", share: "Copy Data Link", reset: "Reset Scores",
+        timeLabel: "Match Time",
+        hourLabel: "Hr",
+        minLabel: "Min",
+        done: "Completed", pending: "Upcoming", print: "Print / PDF",
+        printAll: "Print All (Standings + Fixtures)",
+        printStandings: "Separate Print: Standings Only",
+        printFixtures: "Separate Print: Fixtures Only",
+        share: "Copy Data Link", reset: "Reset Scores",
         copied: "Link with latest scores copied",
         copyFailed: "Unable to copy automatically; please copy from address bar",
         viewerMode: "Admin locked",
-        adminMode: "Admin Mode (Create Events, Edit Headers & Scores)",
+        adminMode: "Admin Mode",
         loginAdmin: "Admin Login",
-        logoutAdmin: "Lock Admin",
+        logoutAdmin: "Done / Lock",
         pinPrompt: "Enter Admin PIN:",
         wrongPin: "Incorrect PIN",
-        adminHomeBanner: "Admin Mode Active: Create new tournaments & years, edit event titles, and attach Google Drive photo links for guests.",
-        openSchedulerBtn: "Arrange Fixtures (Reorder / Pick Time)",
-        schedulerModalTitle: "Arrange Match Order & Select Date/Time",
-        schedulerModalHint: "Drag handle down to close • Reorder matches or pick Date/Month & Time",
+        adminHomeBanner: "Admin Mode: Attach Google Drive photo links, edit events, or create new seasons. Click 'Done' when finished.",
+        openSchedulerBtn: "Floating Schedule Popup",
+        schedulerModalTitle: "Floating Schedule Popup (Draggable)",
+        schedulerModalHint: "Drag header to move popup • Use ▲/▼ to reorder • Pick Date/Month & Hr-Min",
         customInputOption: "Custom...",
         closeModalBtn: "Done"
       }
@@ -320,10 +306,29 @@
     let showCreateModal = false;
     let editingEventId = null;
     let showSchedulerModal = false;
+    let showPrintMenu = false;
+    let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let customTimeFlags = {};
     let dragMatchIndex = null;
     let toastTimer = null;
+
+    function triggerPrintMode(mode) {
+      showPrintMenu = false;
+      document.body.classList.remove("print-standings-only", "print-fixtures-only");
+      if (mode === "standings") {
+        document.body.classList.add("print-standings-only");
+      } else if (mode === "fixtures") {
+        document.body.classList.add("print-fixtures-only");
+      }
+      render();
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("print-standings-only", "print-fixtures-only");
+        }, 300);
+      }, 60);
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -416,6 +421,7 @@
         showCreateModal = false;
         editingEventId = null;
         showSchedulerModal = false;
+        showPrintMenu = false;
         showToast(t.viewerMode);
         render();
         return;
@@ -434,6 +440,7 @@
     function openEvent(eventId) {
       state.activeEventId = eventId;
       state.view = "event";
+      showPrintMenu = false;
       saveState();
       render();
     }
@@ -441,6 +448,7 @@
     function goHome() {
       state.view = "home";
       showSchedulerModal = false;
+      showPrintMenu = false;
       saveState();
       render();
     }
@@ -554,6 +562,28 @@
       render();
     }
 
+    function parseTimeRange(timeStr) {
+      const parts = String(timeStr || "08:00-09:30").split("-");
+      const [sH = "08", sM = "00"] = (parts[0] || "08:00").split(":");
+      const [eH = "09", eM = "30"] = (parts[1] || "09:30").split(":");
+      return {
+        sH: HOURS_00_24.includes(sH.padStart(2, "0")) ? sH.padStart(2, "0") : "08",
+        sM: MINUTES_00_60.includes(sM.padStart(2, "0")) ? sM.padStart(2, "0") : "00",
+        eH: HOURS_00_24.includes(eH.padStart(2, "0")) ? eH.padStart(2, "0") : "09",
+        eM: MINUTES_00_60.includes(eM.padStart(2, "0")) ? eM.padStart(2, "0") : "30"
+      };
+    }
+
+    function updateTimePart(divKey, idx, partKey, newVal) {
+      if (!isAdmin) return;
+      const m = currentEvent().divisions[divKey].matches[idx];
+      const tParts = parseTimeRange(m.time);
+      tParts[partKey] = newVal;
+      m.time = `${tParts.sH}:${tParts.sM}-${tParts.eH}:${tParts.eM}`;
+      saveState();
+      render();
+    }
+
     function updateScheduleMeta(divKey, idx, field, value) {
       if (!isAdmin) return;
       const m = currentEvent().divisions[divKey].matches[idx];
@@ -577,15 +607,10 @@
       updateScheduleMeta(divKey, idx, "date", selectVal);
     }
 
-    function handleTimeSelect(divKey, idx, selectVal) {
+    function handleTimeModeSelect(divKey, idx, selectVal) {
       const key = divKey + "_" + idx;
-      if (selectVal === "__CUSTOM__") {
-        customTimeFlags[key] = true;
-        render();
-        return;
-      }
-      customTimeFlags[key] = false;
-      updateScheduleMeta(divKey, idx, "time", selectVal);
+      customTimeFlags[key] = selectVal === "__CUSTOM__";
+      render();
     }
 
     function moveMatchOrder(divKey, fromIdx, toIdx) {
@@ -706,15 +731,28 @@
     function renderTimePickerHtml(divKey, idx, currentVal) {
       const t = I18N[state.lang];
       const key = divKey + "_" + idx;
-      const isPreset = TIME_PRESETS.includes(currentVal);
-      const showCustom = customTimeFlags[key] || !isPreset;
+      const tp = parseTimeRange(currentVal);
+      const isCustom = Boolean(customTimeFlags[key]);
+
+      const hourOpts = (selected) => HOURS_00_24.map(h => `<option value="${h}" ${h === selected ? "selected" : ""}>${h}</option>`).join("");
+      const minOpts = (selected) => MINUTES_00_60.map(mn => `<option value="${mn}" ${mn === selected ? "selected" : ""}>${mn}</option>`).join("");
+
       return `
         <div class="inline-flex flex-wrap items-center gap-1">
-          <select onchange="handleTimeSelect('${divKey}', ${idx}, this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs font-semibold bg-slate-50 text-slate-800">
-            ${TIME_PRESETS.map(tm => `<option value="${escapeAttr(tm)}" ${tm === currentVal ? "selected" : ""}>${escapeAttr(tm)}</option>`).join("")}
-            <option value="__CUSTOM__" ${!isPreset ? "selected" : ""}>${t.customInputOption}</option>
+          <span class="text-[10px] font-semibold text-slate-500">${t.hourLabel}</span>
+          <select onchange="updateTimePart('${divKey}', ${idx}, 'sH', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${hourOpts(tp.sH)}</select>
+          <span class="text-[10px] font-semibold text-slate-500">${t.minLabel}</span>
+          <select onchange="updateTimePart('${divKey}', ${idx}, 'sM', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${minOpts(tp.sM)}</select>
+          <span class="text-xs font-bold text-slate-400">-</span>
+          <span class="text-[10px] font-semibold text-slate-500">${t.hourLabel}</span>
+          <select onchange="updateTimePart('${divKey}', ${idx}, 'eH', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${hourOpts(tp.eH)}</select>
+          <span class="text-[10px] font-semibold text-slate-500">${t.minLabel}</span>
+          <select onchange="updateTimePart('${divKey}', ${idx}, 'eM', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${minOpts(tp.eM)}</select>
+          <select onchange="handleTimeModeSelect('${divKey}', ${idx}, this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px] bg-white text-slate-600">
+            <option value="PICKER" ${!isCustom ? "selected" : ""}>${escapeAttr(currentVal)}</option>
+            <option value="__CUSTOM__" ${isCustom ? "selected" : ""}>${t.customInputOption}</option>
           </select>
-          ${showCustom ? `<input type="text" value="${escapeAttr(currentVal)}" onchange="updateScheduleMeta('${divKey}', ${idx}, 'time', this.value)" class="border border-slate-300 rounded-md px-1.5 py-1 text-xs text-slate-800 w-24" />` : ""}
+          ${isCustom ? `<input type="text" value="${escapeAttr(currentVal)}" onchange="updateScheduleMeta('${divKey}', ${idx}, 'time', this.value)" class="border border-slate-300 rounded px-1.5 py-1 text-xs text-slate-800 w-24" />` : ""}
         </div>
       `;
     }
@@ -731,11 +769,11 @@
           onclick="toggleAdmin()"
           class="fixed bottom-4 right-4 z-40 px-3.5 py-2 rounded-full text-xs font-bold shadow-lg transition flex items-center gap-1.5 ${
             isAdmin
-              ? "bg-amber-500 hover:bg-amber-400 text-slate-950 ring-2 ring-amber-200"
-              : "bg-indigo-600/90 hover:bg-indigo-600 text-white backdrop-blur-sm"
+              ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 ring-2 ring-emerald-200"
+              : "bg-indigo-600/95 hover:bg-indigo-600 text-white backdrop-blur-sm"
           }"
         >
-          <span>${isAdmin ? "🔓" : "🔒"}</span>
+          <span>${isAdmin ? "✓" : "🔒"}</span>
           <span>${isAdmin ? t.logoutAdmin : t.loginAdmin}</span>
         </button>
       `;
@@ -749,64 +787,65 @@
 
     function closeSchedulerModal() {
       showSchedulerModal = false;
+      popupOffset = { x: 0, y: 0 };
       renderSchedulerModal();
     }
 
-    function attachSheetSwipeToClose() {
+    function attachFloatingDrag() {
       const handle = document.getElementById("schedulerDragHandle");
-      const panel = document.getElementById("schedulerSheetPanel");
+      const panel = document.getElementById("schedulerFloatingPanel");
       if (!handle || !panel) return;
 
+      panel.style.transform = `translate(${popupOffset.x}px, ${popupOffset.y}px)`;
+
+      let startX = 0;
       let startY = 0;
-      let currentY = 0;
-      let isDragging = false;
+      let baseX = popupOffset.x;
+      let baseY = popupOffset.y;
+      let dragging = false;
 
-      const onStart = (clientY) => {
-        isDragging = true;
+      const beginDrag = (clientX, clientY) => {
+        dragging = true;
+        startX = clientX;
         startY = clientY;
-        currentY = 0;
-        panel.classList.add("dragging");
+        baseX = popupOffset.x;
+        baseY = popupOffset.y;
       };
 
-      const onMove = (clientY) => {
-        if (!isDragging) return;
-        const delta = clientY - startY;
-        currentY = delta > 0 ? delta : 0;
-        panel.style.transform = `translateY(${currentY}px)`;
+      const moveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        popupOffset.x = baseX + (clientX - startX);
+        popupOffset.y = baseY + (clientY - startY);
+        panel.style.transform = `translate(${popupOffset.x}px, ${popupOffset.y}px)`;
       };
 
-      const onEnd = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        panel.classList.remove("dragging");
-        if (currentY > 110) {
-          panel.style.transform = "translateY(100%)";
-          setTimeout(() => closeSchedulerModal(), 180);
-        } else {
-          panel.style.transform = "translateY(0)";
-        }
+      const endDrag = () => {
+        dragging = false;
       };
 
       handle.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches[0]) onStart(e.touches[0].clientY);
+        if (e.target.closest("button")) return;
+        if (e.touches && e.touches[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
 
       handle.addEventListener("touchmove", (e) => {
-        if (e.touches && e.touches[0]) onMove(e.touches[0].clientY);
+        if (!dragging || !e.touches || !e.touches[0]) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
 
-      handle.addEventListener("touchend", onEnd);
+      handle.addEventListener("touchend", endDrag);
 
       handle.addEventListener("mousedown", (e) => {
-        onStart(e.clientY);
-        const mouseMove = (ev) => onMove(ev.clientY);
-        const mouseUp = () => {
-          window.removeEventListener("mousemove", mouseMove);
-          window.removeEventListener("mouseup", mouseUp);
-          onEnd();
+        if (e.target.closest("button")) return;
+        beginDrag(e.clientX, e.clientY);
+        const onMouseMove = (ev) => moveDrag(ev.clientX, ev.clientY);
+        const onMouseUp = () => {
+          window.removeEventListener("mousemove", onMouseMove);
+          window.removeEventListener("mouseup", onMouseUp);
+          endDrag();
         };
-        window.addEventListener("mousemove", mouseMove);
-        window.addEventListener("mouseup", mouseUp);
+        window.addEventListener("mousemove", onMouseMove);
+        window.addEventListener("mouseup", onMouseUp);
       });
     }
 
@@ -825,23 +864,22 @@
       const div = ev.divisions[divKey];
 
       root.innerHTML = `
-        <div class="fixed inset-0 z-50 flex items-end md:items-center justify-center">
-          <div onclick="closeSchedulerModal()" class="sheet-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"></div>
-          <div id="schedulerSheetPanel" class="sheet-panel relative z-10 w-full max-w-2xl bg-white rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
-            <div id="schedulerDragHandle" class="cursor-grab active:cursor-grabbing select-none pt-3 pb-2.5 px-5 bg-slate-900 text-white shrink-0">
-              <div class="w-12 h-1.5 rounded-full bg-slate-500 mx-auto mb-2.5"></div>
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-base font-bold">${t.schedulerModalTitle} • ${escapeAttr(div.tabName[lang])}</h3>
-                  <p class="text-[11px] text-slate-300 mt-0.5">${t.schedulerModalHint}</p>
+        <div class="fixed bottom-16 right-3 sm:right-6 z-50 w-[calc(100vw-1.5rem)] max-w-2xl pointer-events-none">
+          <div id="schedulerFloatingPanel" class="floating-popup pointer-events-auto w-full bg-white rounded-2xl shadow-2xl border-2 border-indigo-500 max-h-[80vh] flex flex-col overflow-hidden">
+            <div id="schedulerDragHandle" class="cursor-move select-none py-2.5 px-4 bg-slate-900 text-white shrink-0 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 font-bold">✥ ลากย้าย</span>
+                  <h3 class="text-sm sm:text-base font-bold truncate">${t.schedulerModalTitle} • ${escapeAttr(div.tabName[lang])}</h3>
                 </div>
-                <button type="button" onclick="closeSchedulerModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0">
-                  ${t.closeModalBtn}
-                </button>
+                <p class="text-[11px] text-slate-300 mt-0.5 truncate">${t.schedulerModalHint}</p>
               </div>
+              <button type="button" onclick="closeSchedulerModal()" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold shrink-0 shadow">
+                ${t.closeModalBtn}
+              </button>
             </div>
 
-            <div class="p-4 overflow-y-auto space-y-2.5 bg-slate-50 flex-1">
+            <div class="p-3.5 overflow-y-auto space-y-2.5 bg-slate-50 flex-1">
               ${div.matches.map((m, idx) => `
                 <div
                   draggable="true"
@@ -879,7 +917,7 @@
                       </label>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div class="space-y-2 text-xs">
                       <div>
                         <span class="block text-[11px] font-semibold text-slate-500 mb-1">${t.dateLabel}</span>
                         ${renderDatePickerHtml(divKey, idx, m.date)}
@@ -897,7 +935,7 @@
         </div>
       `;
 
-      attachSheetSwipeToClose();
+      attachFloatingDrag();
     }
 
     function renderHome() {
@@ -991,7 +1029,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                   <button type="button" onclick="editingEventId=null;render()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
-                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">${t.saveCreateBtn}</button>
+                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">${t.doneBtn}</button>
                 </div>
               </form>
             </div>
@@ -1007,7 +1045,7 @@
                 </span>
                 ${isAdmin ? `
                   <div class="flex items-center gap-1.5 no-print">
-                    <button onclick="editingEventId='${ev.id}';render()" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">${t.editEventCard}</button>
+                    <button onclick="editingEventId='${ev.id}';render()" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900">${t.editEventCard}</button>
                     <button onclick="deleteEvent('${ev.id}')" class="px-2.5 py-1 rounded text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">${t.deleteEventBtn}</button>
                   </div>
                 ` : ''}
@@ -1026,7 +1064,7 @@
                   <span>${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}</span>
                 </a>
               ` : (isAdmin ? `
-                <button onclick="editingEventId='${ev.id}';render()" class="px-3 py-2.5 rounded-xl border border-dashed border-slate-300 text-slate-500 hover:text-slate-800 hover:border-slate-400 text-xs font-semibold">
+                <button onclick="editingEventId='${ev.id}';render()" class="px-3 py-2.5 rounded-xl border border-dashed border-amber-400 bg-amber-50/60 text-amber-900 hover:bg-amber-100 text-xs font-bold">
                   + ${t.driveUrlLabel}
                 </button>
               ` : '')}
@@ -1064,8 +1102,11 @@
         </header>
 
         ${isAdmin ? `
-          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 mb-5 text-sm font-medium no-print">
-            ${t.adminHomeBanner}
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 mb-5 text-sm font-medium no-print flex flex-wrap items-center justify-between gap-2">
+            <span>${t.adminHomeBanner}</span>
+            <button type="button" onclick="toggleAdmin()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+              ${t.doneBtn}
+            </button>
           </div>
         ` : ''}
 
@@ -1158,7 +1199,7 @@
 
         bodyHtml = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 bg-white rounded-xl shadow p-4">
+            <div class="lg:col-span-7 bg-white rounded-xl shadow p-4 print-standings-section">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 class="text-lg font-bold">${escapeAttr(div.name[lang])} (${escapeAttr(ev.year)})</h2>
                 <span class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600">${escapeAttr(div.venue[lang])}</span>
@@ -1203,12 +1244,12 @@
               ${teamEditorHtml}
             </div>
 
-            <div class="lg:col-span-5 bg-white rounded-xl shadow p-4">
+            <div class="lg:col-span-5 bg-white rounded-xl shadow p-4 print-fixtures-section">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 class="text-lg font-bold">${escapeAttr(hdr.fixtures)} (${div.matches.length})</h2>
                 ${isAdmin ? `
                   <button type="button" onclick="openSchedulerModal()" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1">
-                    <span>↕️</span>
+                    <span>✥</span>
                     <span>${t.openSchedulerBtn}</span>
                   </button>
                 ` : ''}
@@ -1262,7 +1303,7 @@
         });
         all.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
         bodyHtml = `
-          <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+          <div class="bg-white rounded-xl shadow p-4 overflow-x-auto print-fixtures-section">
             <h2 class="text-lg font-bold mb-3">${escapeAttr(hdr.scheduleTab)} (${escapeAttr(ev.year)})</h2>
             <table class="w-full text-sm border-collapse">
               <thead>
@@ -1337,8 +1378,28 @@
             <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
             <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
-            <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">${t.print}</button>
+
+            <div class="relative inline-block">
+              <button type="button" onclick="showPrintMenu=!showPrintMenu;render()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">
+                ${t.print} ▾
+              </button>
+              ${showPrintMenu ? `
+                <div class="absolute right-0 mt-1.5 w-60 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-semibold">
+                  <button type="button" onclick="triggerPrintMode('standings')" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 text-blue-900">
+                    ${t.printStandings}
+                  </button>
+                  <button type="button" onclick="triggerPrintMode('fixtures')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-900">
+                    ${t.printFixtures}
+                  </button>
+                  <button type="button" onclick="triggerPrintMode('all')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 text-slate-800 border-t border-slate-100">
+                    ${t.printAll}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
             ${isAdmin ? `
+              <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">${t.doneBtn}</button>
               <button onclick="if(confirm('${t.reset}?')){Object.values(currentEvent().divisions).forEach(d=>d.matches.forEach(m=>{m.hScore=0;m.aScore=0;m.done=false;}));saveState();render()}" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-700 hover:bg-rose-600">${t.reset}</button>
             ` : ''}
           </div>
