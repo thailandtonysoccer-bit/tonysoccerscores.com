@@ -206,6 +206,8 @@
         saveCreateBtn: "บันทึกและสร้างรายการ",
         saveBtn: "บันทึก",
         cancelBtn: "ยกเลิก",
+        editBtn: "แก้ไข",
+        closeEditBtn: "ปิดช่องแก้",
         editEventCard: "แปะลิงก์ Drive / แก้ไขรายการ",
         deleteEventBtn: "ลบรายการนี้",
         confirmDeleteEvent: "ต้องการลบรายการแข่งขันนี้ใช่หรือไม่?",
@@ -216,8 +218,8 @@
         discardedChangesToast: "ยกเลิกการแก้ไขและคืนค่าเดิมแล้ว",
         unsavedHint: "มีการแก้ไขที่ยังไม่บันทึก",
         win: "ชนะ", draw: "เสมอ", loss: "แพ้", ptsLabel: "แต้ม",
-        teamSettings: "ตั้งค่ารายชื่อทีมในรุ่นนี้",
-        headerSettings: "ตั้งค่าชื่อหัวข้อตาราง & ชื่อรุ่น (เฉพาะแอดมิน)",
+        teamSettings: "รายชื่อทีมในรุ่นนี้",
+        headerSettings: "ชื่อหัวข้อตาราง & ชื่อรุ่น (เฉพาะแอดมิน)",
         divTitleLabel: "หัวข้อตารางคะแนนรุ่นนี้",
         divTabLabel: "ชื่อปุ่มแท็บรุ่นนี้",
         divVenueLabel: "ชื่อสนามแข่งขัน",
@@ -270,6 +272,8 @@
         saveCreateBtn: "Save & Create Tournament",
         saveBtn: "Save",
         cancelBtn: "Cancel",
+        editBtn: "Edit",
+        closeEditBtn: "Hide",
         editEventCard: "Drive Link / Edit Event",
         deleteEventBtn: "Delete",
         confirmDeleteEvent: "Delete this tournament event?",
@@ -280,8 +284,8 @@
         discardedChangesToast: "Changes cancelled and reverted",
         unsavedHint: "Unsaved changes",
         win: "Win", draw: "Draw", loss: "Loss", ptsLabel: "Pts",
-        teamSettings: "Edit Division Teams",
-        headerSettings: "Edit Table Titles & Column Headers (Admin Only)",
+        teamSettings: "Division Teams",
+        headerSettings: "Table Titles & Column Headers (Admin Only)",
         divTitleLabel: "Division Standings Title",
         divTabLabel: "Division Tab Label",
         divVenueLabel: "Venue Name",
@@ -317,6 +321,8 @@
     };
 
     let isAdmin = false;
+    let editingHeaderTitles = false;
+    let editingDivisionTeams = false;
     let hasUnsavedChanges = false;
     let adminSnapshot = null;
     let showCreateModal = false;
@@ -325,7 +331,6 @@
     let showPrintMenu = false;
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
-    let customTimeFlags = {};
     let toastTimer = null;
 
     function triggerPrintMode(mode) {
@@ -497,6 +502,8 @@
       syncToFirebase();
       adminSnapshot = JSON.stringify(state);
       hasUnsavedChanges = false;
+      editingHeaderTitles = false;
+      editingDivisionTeams = false;
       showToast(I18N[state.lang].savedChangesToast);
       render();
     }
@@ -518,6 +525,8 @@
       }
       editingEventId = null;
       showCreateModal = false;
+      editingHeaderTitles = false;
+      editingDivisionTeams = false;
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].discardedChangesToast);
       render();
@@ -538,6 +547,8 @@
         }
       }
       isAdmin = false;
+      editingHeaderTitles = false;
+      editingDivisionTeams = false;
       hasUnsavedChanges = false;
       adminSnapshot = null;
       showCreateModal = false;
@@ -558,6 +569,8 @@
       if (pin === null) return;
       if (pin.trim() === ADMIN_PIN) {
         isAdmin = true;
+        editingHeaderTitles = false;
+        editingDivisionTeams = false;
         hasUnsavedChanges = false;
         adminSnapshot = JSON.stringify(state);
         showToast(t.adminMode);
@@ -570,6 +583,8 @@
     function openEvent(eventId) {
       state.activeEventId = eventId;
       state.view = "event";
+      editingHeaderTitles = false;
+      editingDivisionTeams = false;
       showPrintMenu = false;
       if (!isAdmin) saveState();
       render();
@@ -577,6 +592,8 @@
 
     function goHome() {
       state.view = "home";
+      editingHeaderTitles = false;
+      editingDivisionTeams = false;
       showSchedulerModal = false;
       showPrintMenu = false;
       if (!isAdmin) saveState();
@@ -1485,46 +1502,85 @@
       })() : "";
 
       const adminEditorBoxHtml = (isAdmin && !isScheduleTab) ? `
-        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 no-print space-y-5 text-sm">
-          <div>
-            <h3 class="text-sm font-extrabold text-indigo-900 mb-2.5">${t.headerSettings}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTitleLabel}</label>
-                <input type="text" value="${escapeAttr(activeDiv.name[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'name', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTabLabel}</label>
-                <input type="text" value="${escapeAttr(activeDiv.tabName[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'tabName', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divVenueLabel}</label>
-                <input type="text" value="${escapeAttr(activeDiv.venue[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'venue', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.fixturesTitleLabel}</label>
-                <input type="text" value="${escapeAttr(h.fixtures)}" onchange="updateHeaderField('fixtures', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scheduleTabLabel}</label>
-                <input type="text" value="${escapeAttr(h.scheduleTab)}" onchange="updateHeaderField('scheduleTab', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
-              </div>
-            </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 no-print space-y-4 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-900">${t.headerSettings}</h3>
+            <button
+              type="button"
+              onclick="editingHeaderTitles=!editingHeaderTitles;render()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingHeaderTitles ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+            >
+              <span>✏️</span>
+              <span>${editingHeaderTitles ? t.closeEditBtn : t.editBtn}</span>
+            </button>
           </div>
 
-          <div class="pt-4 border-t border-slate-100">
-            <h3 class="text-sm font-extrabold text-indigo-900 mb-2.5">${t.teamSettings}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-              ${activeDiv.teams.map((tm, tIdx) => `
-                <input
-                  type="text"
-                  value="${escapeAttr(tm)}"
-                  placeholder="${t.teamPlaceholder}"
-                  onchange="updateTeamName('${activeDivKey}', ${tIdx}, this.value)"
-                  class="border rounded-lg px-3 py-1.5 font-semibold"
-                />
-              `).join("")}
+          ${editingHeaderTitles ? `
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTitleLabel}</label>
+                  <input type="text" value="${escapeAttr(activeDiv.name[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'name', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divTabLabel}</label>
+                  <input type="text" value="${escapeAttr(activeDiv.tabName[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'tabName', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.divVenueLabel}</label>
+                  <input type="text" value="${escapeAttr(activeDiv.venue[lang])}" onchange="updateDivisionMeta('${activeDivKey}', 'venue', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.fixturesTitleLabel}</label>
+                  <input type="text" value="${escapeAttr(h.fixtures)}" onchange="updateHeaderField('fixtures', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scheduleTabLabel}</label>
+                  <input type="text" value="${escapeAttr(h.scheduleTab)}" onchange="updateHeaderField('scheduleTab', this.value)" class="w-full border rounded-lg px-3 py-1.5" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.colHeadersLabel}</label>
+                <div class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-2">
+                  ${["rank","team","p","w","d","l","gf","ga","gd","pts"].map(colKey => `
+                    <input type="text" value="${escapeAttr(h[colKey])}" onchange="updateHeaderField('${colKey}', this.value)" class="border rounded px-2 py-1 text-center font-semibold text-xs" />
+                  `).join("")}
+                </div>
+              </div>
             </div>
+          ` : ""}
+
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-sm font-extrabold text-indigo-900">${t.teamSettings}</h3>
+              <button
+                type="button"
+                onclick="editingDivisionTeams=!editingDivisionTeams;render()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingDivisionTeams ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+              >
+                <span>✏️</span>
+                <span>${editingDivisionTeams ? t.closeEditBtn : t.editBtn}</span>
+              </button>
+            </div>
+            ${editingDivisionTeams ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                ${activeDiv.teams.map((tm, tIdx) => `
+                  <input
+                    type="text"
+                    value="${escapeAttr(tm)}"
+                    placeholder="${t.teamPlaceholder}"
+                    onchange="updateTeamName('${activeDivKey}', ${tIdx}, this.value)"
+                    class="border rounded-lg px-3 py-1.5 font-semibold"
+                  />
+                `).join("")}
+              </div>
+            ` : `
+              <div class="flex flex-wrap gap-1.5">
+                ${activeDiv.teams.map((tm, tIdx) => `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${tIdx + 1}. ${escapeAttr(tm)}</span>
+                `).join("")}
+              </div>
+            `}
           </div>
         </div>
       ` : "";
