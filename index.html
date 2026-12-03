@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hua Hin Senior Soccer Tournament 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <div id="app" class="max-w-7xl mx-auto p-4 md:p-6"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+
+  <script>
+    const STORAGE_KEY = "tony_soccer_2026_v5";
+    const ADMIN_PIN = "2026";
+
+    const DEFAULT_STATE = {
+      lang: "th",
+      activeTab: "60",
+      points: { win: 6, draw: 3, loss: 1 },
+      divisions: {
+        "60": {
+          name: { th: "ตารางคะแนน รุ่น 60 ปี", en: "60+ Division Standings" },
+          tabName: { th: "รุ่น 60 ปี", en: "60+ Division" },
+          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+          teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
+          matches: [
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "07:30-09:00", home: "Hua Hin TH", away: "Chiang Mai TH", hScore: 2, aScore: 2, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "12:15-13:45", home: "Sea Eagles AUS", away: "Hawaii USA", hScore: 0, aScore: 2, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "17:00-18:30", home: "Bangkok TH", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: true },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "14:40-16:10", home: "Hua Hin TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "16:20-17:50", home: "Bangkok TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "11:20-12:50", home: "Hua Hin TH", away: "Bangkok TH", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "16:20-17:50", home: "Chiang Mai TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
+            { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:00-09:30", home: "Hua Hin TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+          ]
+        },
+        "65": {
+          name: { th: "ตารางคะแนน รุ่น 65 ปี", en: "65+ Division Standings" },
+          tabName: { th: "รุ่น 65 ปี", en: "65+ Division" },
+          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+          teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
+          matches: [
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:05-10:35", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 3, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "10:40-12:10", home: "Chiang Mai TH", away: "Georgia Hammers FC", hScore: 0, aScore: 3, done: true },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "11:20-12:50", home: "Kanchanaburi", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "13:00-14:30", home: "Mojos USA", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:30", home: "Georgia Hammers FC", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:10", home: "Kanchanaburi", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
+            { day: 5, date: "5 ธ.ค. / Dec 5", time: "09:40-11:10", home: "Chiang Mai TH", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+            { day: 5, date: "5 ธ.ค. / Dec 5", time: "11:20-12:50", home: "Mojos USA", away: "Georgia Hammers FC", hScore: 0, aScore: 0, done: false }
+          ]
+        },
+        "70": {
+          name: { th: "ตารางคะแนน รุ่น 70 ปี", en: "70+ Division Standings" },
+          tabName: { th: "รุ่น 70 ปี", en: "70+ Division" },
+          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+          teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
+          matches: [
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "13:50-15:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "15:25-16:55", home: "Barbarians UK", away: "Kaset FC", hScore: 3, aScore: 2, done: true },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:30", home: "Kaset FC", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:10", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "13:00-14:30", home: "Kanchanaburi", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "14:40-16:10", home: "Barbarians UK", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
+            { day: 5, date: "5 ธ.ค. / Dec 5", time: "13:00-14:30", home: "Mojos USA", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
+            { day: 5, date: "5 ธ.ค. / Dec 5", time: "14:40-16:10", home: "Barbarians UK", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+          ]
+        },
+        "75": {
+          name: { th: "ตารางคะแนน รุ่น 75 ปี", en: "75+ Division Standings" },
+          tabName: { th: "รุ่น 75 ปี", en: "75+ Division" },
+          venue: { th: "สนามมังกี้ แอนด์ ฟิลด์", en: "Monkey & Field Football Club" },
+          teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
+          matches: [
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
+            { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "08:00-09:40", home: "Barbarians UK", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
+            { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false },
+            { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false },
+            { day: 4, date: "4 ธ.ค. / Dec 4", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false }
+          ]
+        }
+      }
+    };
+
+    const I18N = {
+      th: {
+        title: "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน 2026",
+        subtitle: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT 2026 (30 พ.ย. - 6 ธ.ค. 2026)",
+        win: "ชนะ", draw: "เสมอ", loss: "แพ้", ptsLabel: "แต้ม",
+        scheduleTab: "โปรแกรมแข่งรายวัน",
+        fixtures: "โปรแกรมการแข่งขัน",
+        team: "ทีม", p: "แข่ง", w: "ชนะ", d: "เสมอ", l: "แพ้", gf: "ได้", ga: "เสีย", gd: "ต่าง", pts: "คะแนน",
+        done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF", share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตค่าเริ่มต้น",
+        copied: "คัดลอกลิงก์พร้อมข้อมูลล่าสุดแล้ว",
+        copyFailed: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากแถบที่อยู่",
+        viewerMode: "โหมดผู้ชม (ดูได้อย่างเดียว)",
+        adminMode: "โหมดแอดมิน (แก้ไขได้)",
+        loginAdmin: "เข้าโหมดแอดมิน",
+        logoutAdmin: "ออกจากโหมดแอดมิน",
+        pinPrompt: "กรุณาใส่รหัส PIN แอดมิน (ค่าเริ่มต้น: 2026):",
+        wrongPin: "รหัส PIN ไม่ถูกต้อง"
+      },
+      en: {
+        title: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT 2026",
+        subtitle: "Official Standings & Match Schedule Across 4 Divisions (Nov 30 - Dec 6, 2026)",
+        win: "Win", draw: "Draw", loss: "Loss", ptsLabel: "Pts",
+        scheduleTab: "Daily Schedule",
+        fixtures: "Match Fixtures",
+        team: "Team", p: "P", w: "W", d: "D", l: "L", gf: "GF", ga: "GA", gd: "GD", pts: "PTS",
+        done: "Completed", pending: "Upcoming", print: "Print / PDF", share: "Copy Data Link", reset: "Reset Default",
+        copied: "Link with latest scores copied",
+        copyFailed: "Unable to copy automatically; please copy from address bar",
+        viewerMode: "Viewer Mode (Read-Only)",
+        adminMode: "Admin Mode (Editable)",
+        loginAdmin: "Admin Login",
+        logoutAdmin: "Lock Admin",
+        pinPrompt: "Enter Admin PIN (default: 2026):",
+        wrongPin: "Incorrect PIN"
+      }
+    };
+
+    let isAdmin = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function encodeState(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function decodeState(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function loadState() {
+      try {
+        if (location.hash && location.hash.startsWith("#data=")) {
+          const decoded = decodeState(decodeURIComponent(location.hash.slice(6)));
+          return {
+            ...DEFAULT_STATE,
+            ...decoded,
+            points: { ...DEFAULT_STATE.points, ...(decoded.points || {}) }
+          };
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            points: { ...DEFAULT_STATE.points, ...(parsed.points || {}) }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleAdmin() {
+      const t = I18N[state.lang];
+      if (isAdmin) {
+        isAdmin = false;
+        showToast(t.viewerMode);
+        render();
+        return;
+      }
+      const pin = prompt(t.pinPrompt);
+      if (pin === null) return;
+      if (pin.trim() === ADMIN_PIN) {
+        isAdmin = true;
+        showToast(t.adminMode);
+        render();
+      } else {
+        showToast(t.wrongPin);
+      }
+    }
+
+    function calcTable(divKey) {
+      const div = state.divisions[divKey];
+      const rows = {};
+      div.teams.forEach(t => {
+        rows[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+      });
+      div.matches.forEach(m => {
+        if (!m.done || !rows[m.home] || !rows[m.away]) return;
+        const hs = Number(m.hScore) || 0;
+        const as = Number(m.aScore) || 0;
+        rows[m.home].p++; rows[m.away].p++;
+        rows[m.home].gf += hs; rows[m.home].ga += as;
+        rows[m.away].gf += as; rows[m.away].ga += hs;
+        if (hs > as) {
+          rows[m.home].w++; rows[m.home].pts += Number(state.points.win);
+          rows[m.away].l++; rows[m.away].pts += Number(state.points.loss);
+        } else if (hs < as) {
+          rows[m.away].w++; rows[m.away].pts += Number(state.points.win);
+          rows[m.home].l++; rows[m.home].pts += Number(state.points.loss);
+        } else {
+          rows[m.home].d++; rows[m.home].pts += Number(state.points.draw);
+          rows[m.away].d++; rows[m.away].pts += Number(state.points.draw);
+        }
+      });
+      return Object.values(rows)
+        .map(r => ({ ...r, gd: r.gf - r.ga }))
+        .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || b.w - a.w || a.team.localeCompare(b.team));
+    }
+
+    function updateMatch(divKey, idx, field, value) {
+      if (!isAdmin) return;
+      const m = state.divisions[divKey].matches[idx];
+      if (field === "done") m.done = Boolean(value);
+      else m[field] = Math.max(0, parseInt(value || 0, 10) || 0);
+      saveState();
+      render();
+    }
+
+    function stepScore(divKey, idx, field, delta) {
+      if (!isAdmin) return;
+      const m = state.divisions[divKey].matches[idx];
+      m[field] = Math.max(0, (Number(m[field]) || 0) + delta);
+      m.done = true;
+      saveState();
+      render();
+    }
+
+    async function copyShareLink() {
+      const encoded = encodeState(state);
+      const url = `${location.origin}${location.pathname}#data=${encodeURIComponent(encoded)}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          showToast(I18N[state.lang].copied);
+          return;
+        }
+      } catch (e) {}
+      showToast(I18N[state.lang].copyFailed);
+    }
+
+    function renderScoreControl(divKey, idx, field, val) {
+      if (!isAdmin) {
+        return `<span class="inline-block min-w-[1.5rem] text-center font-bold text-slate-800">${val}</span>`;
+      }
+      return `
+        <div class="inline-flex items-center gap-0.5">
+          <button type="button" onclick="stepScore('${divKey}', ${idx}, '${field}', -1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold leading-none">-</button>
+          <input type="number" min="0" value="${val}" onchange="updateMatch('${divKey}', ${idx}, '${field}', this.value)" class="w-10 border rounded text-center py-0.5 text-sm font-semibold" />
+          <button type="button" onclick="stepScore('${divKey}', ${idx}, '${field}', 1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold leading-none">+</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      const divKeys = ["60", "65", "70", "75"];
+
+      const tabsHtml = [
+        ...divKeys.map(k => `
+          <button onclick="state.activeTab='${k}';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+            ${state.divisions[k].tabName[state.lang]}
+          </button>`),
+        `<button onclick="state.activeTab='schedule';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+          ${t.scheduleTab}
+        </button>`
+      ].join("");
+
+      let bodyHtml = "";
+      if (state.activeTab !== "schedule") {
+        const div = state.divisions[state.activeTab];
+        const table = calcTable(state.activeTab);
+        bodyHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white rounded-xl shadow p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-lg font-bold">${div.name[state.lang]}</h2>
+                <span class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600">${div.venue[state.lang]}</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-slate-800 text-white">
+                      <th class="p-2 text-center">#</th>
+                      <th class="p-2 text-left">${t.team}</th>
+                      <th class="p-2 text-center">${t.p}</th>
+                      <th class="p-2 text-center">${t.w}</th>
+                      <th class="p-2 text-center">${t.d}</th>
+                      <th class="p-2 text-center">${t.l}</th>
+                      <th class="p-2 text-center">${t.gf}</th>
+                      <th class="p-2 text-center">${t.ga}</th>
+                      <th class="p-2 text-center">${t.gd}</th>
+                      <th class="p-2 text-center font-bold">${t.pts}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${table.map((r, i) => {
+                      const rowCls = i === 0 ? 'bg-amber-50 font-semibold' : (i < 3 ? 'bg-sky-50/50' : '');
+                      const gdCls = r.gd > 0 ? 'text-emerald-700 font-semibold' : (r.gd < 0 ? 'text-rose-700' : 'text-slate-600');
+                      return `
+                        <tr class="border-b ${rowCls}">
+                          <td class="p-2 text-center">${i + 1}</td>
+                          <td class="p-2">${r.team}</td>
+                          <td class="p-2 text-center">${r.p}</td>
+                          <td class="p-2 text-center">${r.w}</td>
+                          <td class="p-2 text-center">${r.d}</td>
+                          <td class="p-2 text-center">${r.l}</td>
+                          <td class="p-2 text-center">${r.gf}</td>
+                          <td class="p-2 text-center">${r.ga}</td>
+                          <td class="p-2 text-center ${gdCls}">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
+                          <td class="p-2 text-center font-bold text-blue-700">${r.pts}</td>
+                        </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-xl shadow p-4">
+              <h2 class="text-lg font-bold mb-3">${t.fixtures} (${div.matches.length})</h2>
+              <div class="space-y-2.5">
+                ${div.matches.map((m, idx) => `
+                  <div class="p-3 rounded-lg border ${m.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
+                    <div class="flex justify-between items-center text-xs text-slate-500 mb-1.5">
+                      <span>${m.date} • ${m.time}</span>
+                      ${isAdmin ? `
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${state.activeTab}', ${idx}, 'done', this.checked)" />
+                          <span>${m.done ? t.done : t.pending}</span>
+                        </label>
+                      ` : `
+                        <span class="px-2 py-0.5 rounded text-[11px] font-medium ${m.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                          ${m.done ? t.done : t.pending}
+                        </span>
+                      `}
+                    </div>
+                    <div class="grid grid-cols-12 items-center gap-1 text-sm">
+                      <div class="col-span-4 font-medium truncate">${m.home}</div>
+                      <div class="col-span-4 flex items-center justify-center gap-1">
+                        ${renderScoreControl(state.activeTab, idx, 'hScore', m.hScore)}
+                        <span class="font-bold text-slate-400">:</span>
+                        ${renderScoreControl(state.activeTab, idx, 'aScore', m.aScore)}
+                      </div>
+                      <div class="col-span-4 font-medium text-right truncate">${m.away}</div>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const all = [];
+        divKeys.forEach(k => {
+          state.divisions[k].matches.forEach((m, idx) => {
+            all.push({ ...m, divKey: k, idx, divName: state.divisions[k].tabName[state.lang], venue: state.divisions[k].venue[state.lang] });
+          });
+        });
+        all.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
+        bodyHtml = `
+          <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+            <h2 class="text-lg font-bold mb-3">${t.scheduleTab}</h2>
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-2 text-left">Day / Time</th>
+                  <th class="p-2 text-left">Division</th>
+                  <th class="p-2 text-right">Home</th>
+                  <th class="p-2 text-center">Score</th>
+                  <th class="p-2 text-left">Away</th>
+                  <th class="p-2 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${all.map(m => `
+                  <tr class="border-b">
+                    <td class="p-2 whitespace-nowrap">${m.date} (${m.time})</td>
+                    <td class="p-2 whitespace-nowrap">${m.divName}</td>
+                    <td class="p-2 text-right font-medium">${m.home}</td>
+                    <td class="p-2 text-center whitespace-nowrap">
+                      ${renderScoreControl(m.divKey, m.idx, 'hScore', m.hScore)}
+                      <span class="mx-1 font-bold text-slate-400">:</span>
+                      ${renderScoreControl(m.divKey, m.idx, 'aScore', m.aScore)}
+                    </td>
+                    <td class="p-2 font-medium">${m.away}</td>
+                    <td class="p-2 text-center">
+                      ${isAdmin ? `
+                        <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${m.divKey}', ${m.idx}, 'done', this.checked)" />
+                      ` : `
+                        <span class="px-2 py-0.5 rounded text-xs ${m.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                          ${m.done ? t.done : t.pending}
+                        </span>
+                      `}
+                    </td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      document.getElementById("app").innerHTML = `
+        <header class="bg-slate-900 text-white rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
+                ${isAdmin ? t.adminMode : t.viewerMode}
+              </span>
+            </div>
+            <h1 class="text-xl md:text-2xl font-bold">${t.title}</h1>
+            <p class="text-slate-300 text-sm mt-1">${t.subtitle}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
+            <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
+            <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-semibold ${isAdmin ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+              ${isAdmin ? t.logoutAdmin : t.loginAdmin}
+            </button>
+            <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">${t.print}</button>
+            ${isAdmin ? `
+              <button onclick="if(confirm('${t.reset}?')){localStorage.removeItem('${STORAGE_KEY}');location.hash='';state=JSON.parse(JSON.stringify(DEFAULT_STATE));render()}" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-700 hover:bg-rose-600">${t.reset}</button>
+            ` : ''}
+          </div>
+        </header>
+
+        <div class="bg-white rounded-xl shadow p-4 mb-5 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="flex flex-wrap gap-2">${tabsHtml}</div>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <label class="flex items-center gap-1">${t.win}:
+              ${isAdmin
+                ? `<input type="number" value="${state.points.win}" onchange="state.points.win=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${state.points.win}</span>`}
+              ${t.ptsLabel}
+            </label>
+            <label class="flex items-center gap-1">${t.draw}:
+              ${isAdmin
+                ? `<input type="number" value="${state.points.draw}" onchange="state.points.draw=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${state.points.draw}</span>`}
+              ${t.ptsLabel}
+            </label>
+            <label class="flex items-center gap-1">${t.loss}:
+              ${isAdmin
+                ? `<input type="number" value="${state.points.loss}" onchange="state.points.loss=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${state.points.loss}</span>`}
+              ${t.ptsLabel}
+            </label>
+          </div>
+        </div>
+
+        ${bodyHtml}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
