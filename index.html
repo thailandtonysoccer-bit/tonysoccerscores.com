@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +28,7 @@
   <div id="toast" class="fixed bottom-16 right-4 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
 
   <script>
-    const STORAGE_KEY = "tony_soccer_portal_v2";
+    const STORAGE_KEY = "tony_soccer_portal_v3";
     const ADMIN_PIN = "0150";
 
     const DATE_PRESETS = [
@@ -202,7 +202,7 @@
         copyFromLabel: "คัดลอกโครงสร้างรุ่นและตารางแข่งจาก:",
         blankTemplate: "โครงสร้างมาตรฐาน 4 รุ่น (60/65/70/75) เริ่มต้น 0:0",
         saveCreateBtn: "บันทึกและสร้างรายการ",
-        doneBtn: "เสร็จสิ้น",
+        saveBtn: "บันทึก",
         cancelBtn: "ยกเลิก",
         editEventCard: "แปะลิงก์ Drive / แก้ไขรายการ",
         deleteEventBtn: "ลบรายการนี้",
@@ -210,6 +210,9 @@
         cannotDeleteLast: "ต้องมีรายการแข่งขันอย่างน้อย 1 รายการ",
         eventCreatedToast: "สร้างรายการและปีแข่งขันใหม่เรียบร้อยแล้ว",
         eventUpdatedToast: "บันทึกข้อมูลและลิงก์เรียบร้อยแล้ว",
+        savedChangesToast: "บันทึกการแก้ไขเรียบร้อยแล้ว",
+        discardedChangesToast: "ยกเลิกการแก้ไขและคืนค่าเดิมแล้ว",
+        unsavedHint: "มีการแก้ไขที่ยังไม่บันทึก",
         win: "ชนะ", draw: "เสมอ", loss: "แพ้", ptsLabel: "แต้ม",
         teamSettings: "ตั้งค่ารายชื่อทีมในรุ่นนี้",
         headerSettings: "ตั้งค่าชื่อหัวข้อตาราง & ชื่อรุ่น (เฉพาะแอดมิน)",
@@ -228,22 +231,21 @@
         printAll: "พิมพ์ทั้งหมด (คะแนน + โปรแกรมแข่ง)",
         printStandings: "แยกพิมพ์: เฉพาะตารางคะแนน",
         printFixtures: "แยกพิมพ์: เฉพาะโปรแกรมแข่ง",
-        share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตผลแข่ง",
+        share: "คัดลอกลิงก์ข้อมูล",
         copied: "คัดลอกลิงก์พร้อมข้อมูลล่าสุดแล้ว",
         copyFailed: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากแถบที่อยู่",
         viewerMode: "ออกจากโหมดแอดมินแล้ว",
         adminMode: "โหมดแอดมิน",
         loginAdmin: "เข้าโหมดแอดมิน",
-        logoutAdmin: "เสร็จสิ้น / ล็อกแอดมิน",
+        logoutAdmin: "ออกจากหน้าแอดมิน",
         pinPrompt: "กรุณาใส่รหัส PIN แอดมิน:",
         wrongPin: "รหัส PIN ไม่ถูกต้อง",
-        adminHomeBanner: "โหมดแอดมิน: แปะลิงก์ Google Drive รูปภาพ แก้ไขรายการ หรือสร้างปีแข่งขันใหม่ได้ แล้วกด 'เสร็จสิ้น' เมื่อเรียบร้อย",
+        adminHomeBanner: "โหมดแอดมิน: แก้ไขข้อมูลแล้วกดปุ่ม 'บันทึก' เพื่อยืนยัน หรือกด 'ยกเลิก' หากแก้ไขผิด",
         openSchedulerBtn: "ป๊อปอัพจัดโปรแกรมแข่ง",
         schedulerModalTitle: "ป๊อปอัพจัดโปรแกรมแข่ง (ลากย้ายได้)",
         schedulerModalHint: "กดค้างที่แถบชื่อแมตช์เพื่อลากสลับลำดับ • ลากหัวป๊อปอัพเพื่อเลื่อนตำแหน่ง • เลือกวัน/เดือน และ ชม.-นาที",
         dragMatchHint: "ลากชื่อแมตช์เพื่อสลับลำดับ",
-        customInputOption: "กำหนดเอง...",
-        closeModalBtn: "เสร็จสิ้น"
+        closeModalBtn: "ปิดหน้าต่าง"
       },
       en: {
         backHome: "← Back to Home (Tournaments & Years)",
@@ -263,7 +265,7 @@
         copyFromLabel: "Copy divisions & fixtures structure from:",
         blankTemplate: "Standard 4-Division Template (60/65/70/75) at 0:0",
         saveCreateBtn: "Save & Create Tournament",
-        doneBtn: "Done",
+        saveBtn: "Save",
         cancelBtn: "Cancel",
         editEventCard: "Drive Link / Edit Event",
         deleteEventBtn: "Delete",
@@ -271,6 +273,9 @@
         cannotDeleteLast: "At least one tournament event must remain",
         eventCreatedToast: "New tournament and year created",
         eventUpdatedToast: "Tournament details and link saved",
+        savedChangesToast: "All changes saved",
+        discardedChangesToast: "Changes cancelled and reverted",
+        unsavedHint: "Unsaved changes",
         win: "Win", draw: "Draw", loss: "Loss", ptsLabel: "Pts",
         teamSettings: "Edit Division Teams",
         headerSettings: "Edit Table Titles & Column Headers (Admin Only)",
@@ -289,26 +294,27 @@
         printAll: "Print All (Standings + Fixtures)",
         printStandings: "Separate Print: Standings Only",
         printFixtures: "Separate Print: Fixtures Only",
-        share: "Copy Data Link", reset: "Reset Scores",
+        share: "Copy Data Link",
         copied: "Link with latest scores copied",
         copyFailed: "Unable to copy automatically; please copy from address bar",
-        viewerMode: "Admin locked",
+        viewerMode: "Exited Admin Mode",
         adminMode: "Admin Mode",
         loginAdmin: "Admin Login",
-        logoutAdmin: "Done / Lock",
+        logoutAdmin: "Exit Admin",
         pinPrompt: "Enter Admin PIN:",
         wrongPin: "Incorrect PIN",
-        adminHomeBanner: "Admin Mode: Attach Google Drive photo links, edit events, or create new seasons. Click 'Done' when finished.",
+        adminHomeBanner: "Admin Mode: Click 'Save' to keep edits or 'Cancel' to discard mistakes.",
         openSchedulerBtn: "Floating Schedule Popup",
         schedulerModalTitle: "Floating Schedule Popup (Draggable)",
         schedulerModalHint: "Hold & drag match title to reorder • Drag popup header to move • Pick Date/Month & Hr-Min",
         dragMatchHint: "Drag match title to reorder",
-        customInputOption: "Custom...",
-        closeModalBtn: "Done"
+        closeModalBtn: "Close"
       }
     };
 
     let isAdmin = false;
+    let hasUnsavedChanges = false;
+    let adminSnapshot = null;
     let showCreateModal = false;
     let editingEventId = null;
     let showSchedulerModal = false;
@@ -394,11 +400,17 @@
       try {
         if (location.hash && location.hash.startsWith("#data=")) {
           const decoded = decodeState(decodeURIComponent(location.hash.slice(6)));
-          return normalizeState(decoded);
+          const normalized = normalizeState(decoded);
+          normalized.lang = "en";
+          normalized.view = "home";
+          return normalized;
         }
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          return normalizeState(JSON.parse(saved));
+          const normalized = normalizeState(JSON.parse(saved));
+          normalized.lang = "en";
+          normalized.view = "home";
+          return normalized;
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -419,22 +431,82 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function markAdminDraft() {
+      if (isAdmin) {
+        hasUnsavedChanges = true;
+      } else {
+        saveState();
+      }
+    }
+
+    function commitAdminChanges() {
+      if (!isAdmin) return;
+      saveState();
+      adminSnapshot = JSON.stringify(state);
+      hasUnsavedChanges = false;
+      showToast(I18N[state.lang].savedChangesToast);
+      render();
+    }
+
+    function cancelAdminChanges() {
+      if (!isAdmin) return;
+      if (adminSnapshot) {
+        const keepLang = state.lang;
+        const keepView = state.view;
+        const keepTab = state.activeTab;
+        const keepEvent = state.activeEventId;
+        state = normalizeState(JSON.parse(adminSnapshot));
+        state.lang = keepLang;
+        state.view = keepView;
+        state.activeTab = keepTab;
+        if (state.events.some(e => e.id === keepEvent)) {
+          state.activeEventId = keepEvent;
+        }
+      }
+      editingEventId = null;
+      showCreateModal = false;
+      hasUnsavedChanges = false;
+      showToast(I18N[state.lang].discardedChangesToast);
+      render();
+    }
+
+    function exitAdminNow() {
+      if (hasUnsavedChanges && adminSnapshot) {
+        const keepLang = state.lang;
+        const keepView = state.view;
+        const keepTab = state.activeTab;
+        const keepEvent = state.activeEventId;
+        state = normalizeState(JSON.parse(adminSnapshot));
+        state.lang = keepLang;
+        state.view = keepView;
+        state.activeTab = keepTab;
+        if (state.events.some(e => e.id === keepEvent)) {
+          state.activeEventId = keepEvent;
+        }
+      }
+      isAdmin = false;
+      hasUnsavedChanges = false;
+      adminSnapshot = null;
+      showCreateModal = false;
+      editingEventId = null;
+      showSchedulerModal = false;
+      showPrintMenu = false;
+      showToast(I18N[state.lang].viewerMode);
+      render();
+    }
+
     function toggleAdmin() {
       const t = I18N[state.lang];
       if (isAdmin) {
-        isAdmin = false;
-        showCreateModal = false;
-        editingEventId = null;
-        showSchedulerModal = false;
-        showPrintMenu = false;
-        showToast(t.viewerMode);
-        render();
+        exitAdminNow();
         return;
       }
       const pin = prompt(t.pinPrompt);
       if (pin === null) return;
       if (pin.trim() === ADMIN_PIN) {
         isAdmin = true;
+        hasUnsavedChanges = false;
+        adminSnapshot = JSON.stringify(state);
         showToast(t.adminMode);
         render();
       } else {
@@ -446,7 +518,7 @@
       state.activeEventId = eventId;
       state.view = "event";
       showPrintMenu = false;
-      saveState();
+      if (!isAdmin) saveState();
       render();
     }
 
@@ -454,7 +526,7 @@
       state.view = "home";
       showSchedulerModal = false;
       showPrintMenu = false;
-      saveState();
+      if (!isAdmin) saveState();
       render();
     }
 
@@ -491,6 +563,8 @@
       state.activeEventId = newEv.id;
       showCreateModal = false;
       saveState();
+      adminSnapshot = JSON.stringify(state);
+      hasUnsavedChanges = false;
       showToast(t.eventCreatedToast);
       render();
     }
@@ -510,6 +584,8 @@
       ev.driveLabel.en = document.getElementById("edit_drive_lbl_en_" + eventId).value.trim() || ev.driveLabel.en;
       editingEventId = null;
       saveState();
+      adminSnapshot = JSON.stringify(state);
+      hasUnsavedChanges = false;
       showToast(I18N[state.lang].eventUpdatedToast);
       render();
     }
@@ -527,20 +603,23 @@
         state.activeEventId = state.events[0].id;
       }
       saveState();
+      adminSnapshot = JSON.stringify(state);
+      hasUnsavedChanges = false;
       render();
     }
 
     function updatePortalBanner(langKey, field, val) {
       if (!isAdmin) return;
       state[field][langKey] = val;
-      saveState();
+      markAdminDraft();
+      render();
     }
 
     function updateHeaderField(fieldKey, val) {
       if (!isAdmin) return;
       const ev = currentEvent();
       ev.headers[state.lang][fieldKey] = val;
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -548,7 +627,7 @@
       if (!isAdmin) return;
       const ev = currentEvent();
       ev.divisions[divKey][field][state.lang] = val;
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -563,7 +642,7 @@
         if (m.home === oldName) m.home = trimmed;
         if (m.away === oldName) m.away = trimmed;
       });
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -585,7 +664,7 @@
       const tParts = parseTimeRange(m.time);
       tParts[partKey] = newVal;
       m.time = `${tParts.sH}:${tParts.sM}-${tParts.eH}:${tParts.eM}`;
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -597,7 +676,7 @@
         const found = DATE_PRESETS.find(d => d.label === value);
         if (found) m.day = found.day;
       }
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -612,19 +691,13 @@
       updateScheduleMeta(divKey, idx, "date", selectVal);
     }
 
-    function handleTimeModeSelect(divKey, idx, selectVal) {
-      const key = divKey + "_" + idx;
-      customTimeFlags[key] = selectVal === "__CUSTOM__";
-      render();
-    }
-
     function moveMatchOrder(divKey, fromIdx, toIdx) {
       if (!isAdmin) return;
       const list = currentEvent().divisions[divKey].matches;
       if (toIdx < 0 || toIdx >= list.length || fromIdx === toIdx) return;
       const [moved] = list.splice(fromIdx, 1);
       list.splice(toIdx, 0, moved);
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -728,7 +801,7 @@
       const m = currentEvent().divisions[divKey].matches[idx];
       if (field === "done") m.done = Boolean(value);
       else m[field] = Math.max(0, parseInt(value || 0, 10) || 0);
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -737,7 +810,7 @@
       const m = currentEvent().divisions[divKey].matches[idx];
       m[field] = Math.max(0, (Number(m[field]) || 0) + delta);
       m.done = true;
-      saveState();
+      markAdminDraft();
       render();
     }
 
@@ -785,9 +858,7 @@
 
     function renderTimePickerHtml(divKey, idx, currentVal) {
       const t = I18N[state.lang];
-      const key = divKey + "_" + idx;
       const tp = parseTimeRange(currentVal);
-      const isCustom = Boolean(customTimeFlags[key]);
 
       const hourOpts = (selected) => HOURS_00_24.map(h => `<option value="${h}" ${h === selected ? "selected" : ""}>${h}</option>`).join("");
       const minOpts = (selected) => MINUTES_00_60.map(mn => `<option value="${mn}" ${mn === selected ? "selected" : ""}>${mn}</option>`).join("");
@@ -803,17 +874,32 @@
           <select onchange="updateTimePart('${divKey}', ${idx}, 'eH', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${hourOpts(tp.eH)}</select>
           <span class="text-[10px] font-semibold text-slate-500">${t.minLabel}</span>
           <select onchange="updateTimePart('${divKey}', ${idx}, 'eM', this.value)" class="border border-slate-300 rounded px-1 py-1 text-xs font-bold bg-slate-50 text-slate-800">${minOpts(tp.eM)}</select>
-          <select onchange="handleTimeModeSelect('${divKey}', ${idx}, this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px] bg-white text-slate-600">
-            <option value="PICKER" ${!isCustom ? "selected" : ""}>${escapeAttr(currentVal)}</option>
-            <option value="__CUSTOM__" ${isCustom ? "selected" : ""}>${t.customInputOption}</option>
-          </select>
-          ${isCustom ? `<input type="text" value="${escapeAttr(currentVal)}" onchange="updateScheduleMeta('${divKey}', ${idx}, 'time', this.value)" class="border border-slate-300 rounded px-1.5 py-1 text-xs text-slate-800 w-24" />` : ""}
         </div>
       `;
     }
 
     function escapeAttr(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function renderLangSwitchHtml() {
+      return `
+        <button onclick="state.lang='en';if(!isAdmin)saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
+        <button onclick="state.lang='th';if(!isAdmin)saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
+      `;
+    }
+
+    function renderAdminSaveCancelHtml() {
+      if (!isAdmin) return "";
+      const t = I18N[state.lang];
+      return `
+        <button type="button" onclick="cancelAdminChanges()" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-600 hover:bg-slate-500 text-white">
+          ${t.cancelBtn}
+        </button>
+        <button type="button" onclick="commitAdminChanges()" class="px-3.5 py-1.5 rounded text-xs font-bold ${hasUnsavedChanges ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 ring-2 ring-amber-200' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
+          ${t.saveBtn}
+        </button>
+      `;
     }
 
     function renderAdminFab() {
@@ -824,11 +910,11 @@
           onclick="toggleAdmin()"
           class="fixed bottom-4 right-4 z-40 px-3.5 py-2 rounded-full text-xs font-bold shadow-lg transition flex items-center gap-1.5 ${
             isAdmin
-              ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 ring-2 ring-emerald-200"
+              ? "bg-slate-800 hover:bg-slate-700 text-white ring-2 ring-slate-400"
               : "bg-indigo-600/95 hover:bg-indigo-600 text-white backdrop-blur-sm"
           }"
         >
-          <span>${isAdmin ? "✓" : "🔒"}</span>
+          <span>${isAdmin ? "🚪" : "🔒"}</span>
           <span>${isAdmin ? t.logoutAdmin : t.loginAdmin}</span>
         </button>
       `;
@@ -924,14 +1010,19 @@
             <div id="schedulerDragHandle" class="cursor-move select-none py-2.5 px-4 bg-slate-900 text-white shrink-0 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 font-bold">✥ ลากย้าย</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 font-bold">✥ Move</span>
                   <h3 class="text-sm sm:text-base font-bold truncate">${t.schedulerModalTitle} • ${escapeAttr(div.tabName[lang])}</h3>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-0.5 truncate">${t.schedulerModalHint}</p>
               </div>
-              <button type="button" onclick="closeSchedulerModal()" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold shrink-0 shadow">
-                ${t.closeModalBtn}
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="cancelAdminChanges()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+                  ${t.cancelBtn}
+                </button>
+                <button type="button" onclick="commitAdminChanges();closeSchedulerModal()" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold shadow">
+                  ${t.saveBtn}
+                </button>
+              </div>
             </div>
 
             <div id="schedulerMatchList" class="p-3.5 overflow-y-auto space-y-2.5 bg-slate-50 flex-1">
@@ -947,14 +1038,14 @@
                       onclick="moveMatchOrder('${divKey}', ${idx}, ${idx - 1})"
                       ${idx === 0 ? "disabled" : ""}
                       class="w-7 h-7 rounded-lg border text-xs font-bold ${idx === 0 ? "text-slate-300 border-slate-100 bg-slate-50" : "text-slate-700 border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200"}"
-                      title="เลื่อนขึ้น"
+                      title="Move up"
                     >▲</button>
                     <button
                       type="button"
                       onclick="moveMatchOrder('${divKey}', ${idx}, ${idx + 1})"
                       ${idx === div.matches.length - 1 ? "disabled" : ""}
                       class="w-7 h-7 rounded-lg border text-xs font-bold ${idx === div.matches.length - 1 ? "text-slate-300 border-slate-100 bg-slate-50" : "text-slate-700 border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200"}"
-                      title="เลื่อนลง"
+                      title="Move down"
                     >▼</button>
                   </div>
 
@@ -1089,7 +1180,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                   <button type="button" onclick="editingEventId=null;render()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
-                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">${t.doneBtn}</button>
+                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">${t.saveBtn}</button>
                 </div>
               </form>
             </div>
@@ -1141,6 +1232,7 @@
                 <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                   ${t.adminMode}
                 </span>
+                ${hasUnsavedChanges ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">${t.unsavedHint}</span>` : ''}
               </div>
               <input type="text" value="${escapeAttr(state.portalTitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalTitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1.5 text-xl md:text-2xl font-bold text-white mb-1.5" />
               <input type="text" value="${escapeAttr(state.portalSubtitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalSubtitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1 text-sm text-slate-200" />
@@ -1155,18 +1247,23 @@
                 ${t.createEventBtn}
               </button>
             ` : ''}
-            <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
-            <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
+            ${renderLangSwitchHtml()}
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
+            ${renderAdminSaveCancelHtml()}
           </div>
         </header>
 
         ${isAdmin ? `
           <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 mb-5 text-sm font-medium no-print flex flex-wrap items-center justify-between gap-2">
             <span>${t.adminHomeBanner}</span>
-            <button type="button" onclick="toggleAdmin()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-              ${t.doneBtn}
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cancelAdminChanges()" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+                ${t.cancelBtn}
+              </button>
+              <button type="button" onclick="commitAdminChanges()" class="px-3.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                ${t.saveBtn}
+              </button>
+            </div>
           </div>
         ` : ''}
 
@@ -1188,10 +1285,10 @@
 
       const tabsHtml = [
         ...divKeys.map(k => `
-          <button onclick="state.activeTab='${k}';showSchedulerModal=false;saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+          <button onclick="state.activeTab='${k}';showSchedulerModal=false;if(!isAdmin)saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
             ${escapeAttr(ev.divisions[k].tabName[lang])}
           </button>`),
-        `<button onclick="state.activeTab='schedule';showSchedulerModal=false;saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
+        `<button onclick="state.activeTab='schedule';showSchedulerModal=false;if(!isAdmin)saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
           ${escapeAttr(hdr.scheduleTab)}
         </button>`
       ].join("");
@@ -1421,6 +1518,7 @@
                 <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                   ${t.adminMode}
                 </span>
+                ${hasUnsavedChanges ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">${t.unsavedHint}</span>` : ''}
               ` : ''}
               <span class="text-xs px-2.5 py-0.5 rounded-full font-extrabold bg-blue-500/30 text-amber-300 border border-blue-400/40">
                 ${escapeAttr(ev.year)}
@@ -1435,8 +1533,7 @@
                 📷 ${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}
               </a>
             ` : ''}
-            <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
-            <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
+            ${renderLangSwitchHtml()}
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
 
             <div class="relative inline-block">
@@ -1458,10 +1555,7 @@
               ` : ''}
             </div>
 
-            ${isAdmin ? `
-              <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">${t.doneBtn}</button>
-              <button onclick="if(confirm('${t.reset}?')){Object.values(currentEvent().divisions).forEach(d=>d.matches.forEach(m=>{m.hScore=0;m.aScore=0;m.done=false;}));saveState();render()}" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-700 hover:bg-rose-600">${t.reset}</button>
-            ` : ''}
+            ${renderAdminSaveCancelHtml()}
           </div>
         </header>
 
@@ -1472,19 +1566,19 @@
           <div class="flex flex-wrap items-center gap-3 text-sm">
             <label class="flex items-center gap-1">${t.win}:
               ${isAdmin
-                ? `<input type="number" value="${ev.points.win}" onchange="currentEvent().points.win=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                ? `<input type="number" value="${ev.points.win}" onchange="currentEvent().points.win=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
                 : `<span class="font-bold text-slate-800">${ev.points.win}</span>`}
               ${t.ptsLabel}
             </label>
             <label class="flex items-center gap-1">${t.draw}:
               ${isAdmin
-                ? `<input type="number" value="${ev.points.draw}" onchange="currentEvent().points.draw=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                ? `<input type="number" value="${ev.points.draw}" onchange="currentEvent().points.draw=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
                 : `<span class="font-bold text-slate-800">${ev.points.draw}</span>`}
               ${t.ptsLabel}
             </label>
             <label class="flex items-center gap-1">${t.loss}:
               ${isAdmin
-                ? `<input type="number" value="${ev.points.loss}" onchange="currentEvent().points.loss=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                ? `<input type="number" value="${ev.points.loss}" onchange="currentEvent().points.loss=Number(this.value)||0;markAdminDraft();render()" class="w-12 border rounded text-center" />`
                 : `<span class="font-bold text-slate-800">${ev.points.loss}</span>`}
               ${t.ptsLabel}
             </label>
