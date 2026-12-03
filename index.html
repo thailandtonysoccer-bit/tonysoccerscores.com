@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hua Hin Senior Soccer Tournament 2026</title>
+  <title>Tony Soccer Scores & Tournament Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -17,125 +17,250 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
 
   <script>
-    const STORAGE_KEY = "tony_soccer_2026_v5";
+    const STORAGE_KEY = "tony_soccer_portal_v2";
     const ADMIN_PIN = "2026";
+
+    const BASE_DIVISIONS = {
+      "60": {
+        name: { th: "ตารางคะแนน รุ่น 60 ปี", en: "60+ Division Standings" },
+        tabName: { th: "รุ่น 60 ปี", en: "60+ Division" },
+        venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+        teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
+        matches: [
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "07:30-09:00", home: "Hua Hin TH", away: "Chiang Mai TH", hScore: 2, aScore: 2, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "12:15-13:45", home: "Sea Eagles AUS", away: "Hawaii USA", hScore: 0, aScore: 2, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "17:00-18:30", home: "Bangkok TH", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: true },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "14:40-16:10", home: "Hua Hin TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "16:20-17:50", home: "Bangkok TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "11:20-12:50", home: "Hua Hin TH", away: "Bangkok TH", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "16:20-17:50", home: "Chiang Mai TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:00-09:30", home: "Hua Hin TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+        ]
+      },
+      "65": {
+        name: { th: "ตารางคะแนน รุ่น 65 ปี", en: "65+ Division Standings" },
+        tabName: { th: "รุ่น 65 ปี", en: "65+ Division" },
+        venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+        teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
+        matches: [
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:05-10:35", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 3, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "10:40-12:10", home: "Chiang Mai TH", away: "Georgia Hammers FC", hScore: 0, aScore: 3, done: true },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "11:20-12:50", home: "Kanchanaburi", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "13:00-14:30", home: "Mojos USA", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:30", home: "Georgia Hammers FC", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:10", home: "Kanchanaburi", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "09:40-11:10", home: "Chiang Mai TH", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "11:20-12:50", home: "Mojos USA", away: "Georgia Hammers FC", hScore: 0, aScore: 0, done: false }
+        ]
+      },
+      "70": {
+        name: { th: "ตารางคะแนน รุ่น 70 ปี", en: "70+ Division Standings" },
+        tabName: { th: "รุ่น 70 ปี", en: "70+ Division" },
+        venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
+        teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
+        matches: [
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "13:50-15:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "15:25-16:55", home: "Barbarians UK", away: "Kaset FC", hScore: 3, aScore: 2, done: true },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:30", home: "Kaset FC", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:10", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "13:00-14:30", home: "Kanchanaburi", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "14:40-16:10", home: "Barbarians UK", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "13:00-14:30", home: "Mojos USA", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "14:40-16:10", home: "Barbarians UK", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+        ]
+      },
+      "75": {
+        name: { th: "ตารางคะแนน รุ่น 75 ปี", en: "75+ Division Standings" },
+        tabName: { th: "รุ่น 75 ปี", en: "75+ Division" },
+        venue: { th: "สนามมังกี้ แอนด์ ฟิลด์", en: "Monkey & Field Football Club" },
+        teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
+        matches: [
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "08:00-09:40", home: "Barbarians UK", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false }
+        ]
+      }
+    };
+
+    const BASE_HEADERS = {
+      th: { rank: "#", team: "ทีม", p: "แข่ง", w: "ชนะ", d: "เสมอ", l: "แพ้", gf: "ได้", ga: "เสีย", gd: "ต่าง", pts: "คะแนน", fixtures: "โปรแกรมการแข่งขัน", scheduleTab: "โปรแกรมแข่งรายวัน" },
+      en: { rank: "#", team: "Team", p: "P", w: "W", d: "D", l: "L", gf: "GF", ga: "GA", gd: "GD", pts: "PTS", fixtures: "Match Fixtures", scheduleTab: "Daily Schedule" }
+    };
+
+    function createEventFromTemplate(opts = {}) {
+      const divs = JSON.parse(JSON.stringify(opts.templateDivisions || BASE_DIVISIONS));
+      if (opts.resetScores) {
+        Object.values(divs).forEach(div => {
+          div.matches = div.matches.map(m => ({
+            ...m,
+            hScore: 0,
+            aScore: 0,
+            done: false
+          }));
+        });
+      }
+      return {
+        id: opts.id || ("evt_" + Date.now()),
+        title: {
+          th: opts.titleTh || "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
+          en: opts.titleEn || "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT"
+        },
+        year: opts.year || "2026",
+        subtitle: {
+          th: opts.subtitleTh || "30 พ.ย. - 6 ธ.ค. 2026 • สนามเทศบาลหัวหิน & สนามมังกี้ แอนด์ ฟิลด์",
+          en: opts.subtitleEn || "Nov 30 - Dec 6, 2026 • Hua Hin Municipal Stadium & Monkey & Field FC"
+        },
+        driveUrl: opts.driveUrl || "",
+        driveLabel: {
+          th: opts.driveLabelTh || "ดูอัลบั้มภาพการแข่งขัน (Google Drive)",
+          en: opts.driveLabelEn || "View Tournament Photos (Google Drive)"
+        },
+        points: { ...(opts.points || { win: 6, draw: 3, loss: 1 }) },
+        headers: JSON.parse(JSON.stringify(opts.headers || BASE_HEADERS)),
+        divisions: divs
+      };
+    }
 
     const DEFAULT_STATE = {
       lang: "th",
+      view: "home",
+      activeEventId: "huahin_2026",
       activeTab: "60",
-      points: { win: 6, draw: 3, loss: 1 },
-      divisions: {
-        "60": {
-          name: { th: "ตารางคะแนน รุ่น 60 ปี", en: "60+ Division Standings" },
-          tabName: { th: "รุ่น 60 ปี", en: "60+ Division" },
-          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
-          teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
-          matches: [
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "07:30-09:00", home: "Hua Hin TH", away: "Chiang Mai TH", hScore: 2, aScore: 2, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "12:15-13:45", home: "Sea Eagles AUS", away: "Hawaii USA", hScore: 0, aScore: 2, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "17:00-18:30", home: "Bangkok TH", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: true },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "14:40-16:10", home: "Hua Hin TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "16:20-17:50", home: "Bangkok TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "11:20-12:50", home: "Hua Hin TH", away: "Bangkok TH", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "16:20-17:50", home: "Chiang Mai TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
-            { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:00-09:30", home: "Hua Hin TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
-          ]
-        },
-        "65": {
-          name: { th: "ตารางคะแนน รุ่น 65 ปี", en: "65+ Division Standings" },
-          tabName: { th: "รุ่น 65 ปี", en: "65+ Division" },
-          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
-          teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
-          matches: [
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:05-10:35", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 3, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "10:40-12:10", home: "Chiang Mai TH", away: "Georgia Hammers FC", hScore: 0, aScore: 3, done: true },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "11:20-12:50", home: "Kanchanaburi", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "13:00-14:30", home: "Mojos USA", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:30", home: "Georgia Hammers FC", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:10", home: "Kanchanaburi", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
-            { day: 5, date: "5 ธ.ค. / Dec 5", time: "09:40-11:10", home: "Chiang Mai TH", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
-            { day: 5, date: "5 ธ.ค. / Dec 5", time: "11:20-12:50", home: "Mojos USA", away: "Georgia Hammers FC", hScore: 0, aScore: 0, done: false }
-          ]
-        },
-        "70": {
-          name: { th: "ตารางคะแนน รุ่น 70 ปี", en: "70+ Division Standings" },
-          tabName: { th: "รุ่น 70 ปี", en: "70+ Division" },
-          venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
-          teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
-          matches: [
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "13:50-15:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "15:25-16:55", home: "Barbarians UK", away: "Kaset FC", hScore: 3, aScore: 2, done: true },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:30", home: "Kaset FC", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:10", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "13:00-14:30", home: "Kanchanaburi", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "14:40-16:10", home: "Barbarians UK", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
-            { day: 5, date: "5 ธ.ค. / Dec 5", time: "13:00-14:30", home: "Mojos USA", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
-            { day: 5, date: "5 ธ.ค. / Dec 5", time: "14:40-16:10", home: "Barbarians UK", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
-          ]
-        },
-        "75": {
-          name: { th: "ตารางคะแนน รุ่น 75 ปี", en: "75+ Division Standings" },
-          tabName: { th: "รุ่น 75 ปี", en: "75+ Division" },
-          venue: { th: "สนามมังกี้ แอนด์ ฟิลด์", en: "Monkey & Field Football Club" },
-          teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
-          matches: [
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
-            { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "08:00-09:40", home: "Barbarians UK", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
-            { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false },
-            { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false },
-            { day: 4, date: "4 ธ.ค. / Dec 4", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false }
-          ]
-        }
-      }
+      portalTitle: {
+        th: "ศูนย์รวมผลการแข่งขันและตารางคะแนนฟุตบอลอาวุโส",
+        en: "SENIOR SOCCER TOURNAMENT PORTAL & LIVE STANDINGS"
+      },
+      portalSubtitle: {
+        th: "เลือกรายการแข่งขันและปีที่ต้องการเพื่อดูตารางคะแนน โปรแกรมแข่งขัน และลิงก์รูปภาพ",
+        en: "Select a tournament and season year to view standings, fixtures, and photo galleries"
+      },
+      events: [
+        createEventFromTemplate({
+          id: "huahin_2026",
+          titleTh: "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
+          titleEn: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT",
+          year: "2026",
+          subtitleTh: "30 พ.ย. - 6 ธ.ค. 2026 • รุ่น 60, 65, 70 และ 75 ปี",
+          subtitleEn: "Nov 30 - Dec 6, 2026 • Divisions 60+, 65+, 70+ & 75+",
+          driveUrl: "",
+          resetScores: false
+        })
+      ]
     };
 
     const I18N = {
       th: {
-        title: "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน 2026",
-        subtitle: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT 2026 (30 พ.ย. - 6 ธ.ค. 2026)",
+        backHome: "← กลับหน้าแรก (เลือกรายการ/ปี)",
+        enterEvent: "เข้าดูตารางคะแนน & โปรแกรมแข่ง →",
+        openPhotos: "เปิดดูภาพการแข่งขัน (Google Drive)",
+        noPhotos: "ยังไม่ได้แนบลิงก์รูปภาพ",
+        createEventBtn: "+ สร้างรายการ / ปีแข่งขันใหม่",
+        createEventTitle: "สร้างรายการแข่งขันและปีใหม่ (เฉพาะแอดมิน)",
+        eventNameThLabel: "ชื่อรายการแข่งขัน (ภาษาไทย)",
+        eventNameEnLabel: "ชื่อรายการแข่งขัน (ภาษาอังกฤษ)",
+        eventYearLabel: "ปีที่แข่งขัน (เช่น 2026, 2027)",
+        eventSubThLabel: "รายละเอียด / วันที่จัดงาน (ไทย)",
+        eventSubEnLabel: "รายละเอียด / วันที่จัดงาน (อังกฤษ)",
+        driveUrlLabel: "ลิงก์ Google Drive สำหรับให้ลูกค้าดูภาพ",
+        driveLabelThInput: "ข้อความปุ่มดูภาพ (ไทย)",
+        driveLabelEnInput: "ข้อความปุ่มดูภาพ (อังกฤษ)",
+        copyFromLabel: "คัดลอกโครงสร้างรุ่นและตารางแข่งจาก:",
+        blankTemplate: "โครงสร้างมาตรฐาน 4 รุ่น (60/65/70/75) เริ่มต้น 0:0",
+        saveCreateBtn: "บันทึกและสร้างรายการ",
+        cancelBtn: "ยกเลิก",
+        editEventCard: "แก้ไขข้อมูลรายการ / ลิงก์ Drive",
+        deleteEventBtn: "ลบรายการนี้",
+        confirmDeleteEvent: "ต้องการลบรายการแข่งขันนี้ใช่หรือไม่?",
+        cannotDeleteLast: "ต้องมีรายการแข่งขันอย่างน้อย 1 รายการ",
+        eventCreatedToast: "สร้างรายการและปีแข่งขันใหม่เรียบร้อยแล้ว",
+        eventUpdatedToast: "บันทึกข้อมูลรายการเรียบร้อยแล้ว",
         win: "ชนะ", draw: "เสมอ", loss: "แพ้", ptsLabel: "แต้ม",
-        scheduleTab: "โปรแกรมแข่งรายวัน",
-        fixtures: "โปรแกรมการแข่งขัน",
-        team: "ทีม", p: "แข่ง", w: "ชนะ", d: "เสมอ", l: "แพ้", gf: "ได้", ga: "เสีย", gd: "ต่าง", pts: "คะแนน",
-        done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF", share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตค่าเริ่มต้น",
+        teamSettings: "ตั้งค่ารายชื่อทีมในรุ่นนี้",
+        headerSettings: "ตั้งค่าชื่อหัวข้อตาราง & ชื่อรุ่น (เฉพาะแอดมิน)",
+        divTitleLabel: "หัวข้อตารางคะแนนรุ่นนี้",
+        divTabLabel: "ชื่อปุ่มแท็บรุ่นนี้",
+        divVenueLabel: "ชื่อสนามแข่งขัน",
+        fixturesTitleLabel: "หัวข้อกล่องโปรแกรมแข่ง",
+        scheduleTabLabel: "ชื่อแท็บโปรแกรมรายวัน",
+        colHeadersLabel: "หัวคอลัมน์ตารางคะแนน (อันดับ / ทีม / แข่ง / ชนะ / เสมอ / แพ้ / ได้ / เสีย / ต่าง / คะแนน)",
+        teamPlaceholder: "ชื่อทีม",
+        dateLabel: "วัน",
+        timeLabel: "เวลา",
+        done: "บันทึกผลแล้ว", pending: "รอแข่ง", print: "พิมพ์ / PDF", share: "คัดลอกลิงก์ข้อมูล", reset: "รีเซ็ตผลแข่ง",
         copied: "คัดลอกลิงก์พร้อมข้อมูลล่าสุดแล้ว",
         copyFailed: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากแถบที่อยู่",
         viewerMode: "โหมดผู้ชม (ดูได้อย่างเดียว)",
-        adminMode: "โหมดแอดมิน (แก้ไขได้)",
+        adminMode: "โหมดแอดมิน (สร้างรายการ แก้ชื่อตาราง และอัปเดตผลได้)",
         loginAdmin: "เข้าโหมดแอดมิน",
         logoutAdmin: "ออกจากโหมดแอดมิน",
         pinPrompt: "กรุณาใส่รหัส PIN แอดมิน (ค่าเริ่มต้น: 2026):",
-        wrongPin: "รหัส PIN ไม่ถูกต้อง"
+        wrongPin: "รหัส PIN ไม่ถูกต้อง",
+        adminHomeBanner: "คุณอยู่ในโหมดแอดมิน: สามารถสร้างรายการแข่งขันและปีใหม่ แก้ไขชื่อรายการ และแปะลิงก์ Google Drive รูปภาพให้ลูกค้าได้"
       },
       en: {
-        title: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT 2026",
-        subtitle: "Official Standings & Match Schedule Across 4 Divisions (Nov 30 - Dec 6, 2026)",
+        backHome: "← Back to Home (Tournaments & Years)",
+        enterEvent: "Open Standings & Schedule →",
+        openPhotos: "View Event Photos (Google Drive)",
+        noPhotos: "No photo gallery link attached",
+        createEventBtn: "+ Create Tournament / Year",
+        createEventTitle: "Create New Tournament & Year (Admin Only)",
+        eventNameThLabel: "Tournament Name (Thai)",
+        eventNameEnLabel: "Tournament Name (English)",
+        eventYearLabel: "Tournament Year (e.g. 2026, 2027)",
+        eventSubThLabel: "Details / Dates (Thai)",
+        eventSubEnLabel: "Details / Dates (English)",
+        driveUrlLabel: "Google Drive Link for Client Photos",
+        driveLabelThInput: "Photo Button Label (Thai)",
+        driveLabelEnInput: "Photo Button Label (English)",
+        copyFromLabel: "Copy divisions & fixtures structure from:",
+        blankTemplate: "Standard 4-Division Template (60/65/70/75) at 0:0",
+        saveCreateBtn: "Save & Create Tournament",
+        cancelBtn: "Cancel",
+        editEventCard: "Edit Tournament / Drive Link",
+        deleteEventBtn: "Delete",
+        confirmDeleteEvent: "Delete this tournament event?",
+        cannotDeleteLast: "At least one tournament event must remain",
+        eventCreatedToast: "New tournament and year created",
+        eventUpdatedToast: "Tournament details saved",
         win: "Win", draw: "Draw", loss: "Loss", ptsLabel: "Pts",
-        scheduleTab: "Daily Schedule",
-        fixtures: "Match Fixtures",
-        team: "Team", p: "P", w: "W", d: "D", l: "L", gf: "GF", ga: "GA", gd: "GD", pts: "PTS",
-        done: "Completed", pending: "Upcoming", print: "Print / PDF", share: "Copy Data Link", reset: "Reset Default",
+        teamSettings: "Edit Division Teams",
+        headerSettings: "Edit Table Titles & Column Headers (Admin Only)",
+        divTitleLabel: "Division Standings Title",
+        divTabLabel: "Division Tab Label",
+        divVenueLabel: "Venue Name",
+        fixturesTitleLabel: "Fixtures Box Title",
+        scheduleTabLabel: "Daily Schedule Tab Label",
+        colHeadersLabel: "Standings Column Headers (# / Team / P / W / D / L / GF / GA / GD / PTS)",
+        teamPlaceholder: "Team name",
+        dateLabel: "Date",
+        timeLabel: "Time",
+        done: "Completed", pending: "Upcoming", print: "Print / PDF", share: "Copy Data Link", reset: "Reset Scores",
         copied: "Link with latest scores copied",
         copyFailed: "Unable to copy automatically; please copy from address bar",
         viewerMode: "Viewer Mode (Read-Only)",
-        adminMode: "Admin Mode (Editable)",
+        adminMode: "Admin Mode (Create Events, Edit Headers & Scores)",
         loginAdmin: "Admin Login",
         logoutAdmin: "Lock Admin",
         pinPrompt: "Enter Admin PIN (default: 2026):",
-        wrongPin: "Incorrect PIN"
+        wrongPin: "Incorrect PIN",
+        adminHomeBanner: "Admin Mode Active: Create new tournaments & years, edit event titles, and attach Google Drive photo links for guests."
       }
     };
 
     let isAdmin = false;
+    let showCreateModal = false;
+    let editingEventId = null;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -161,30 +286,62 @@
       return JSON.parse(new TextDecoder().decode(bytes));
     }
 
+    function normalizeState(raw) {
+      if (raw && Array.isArray(raw.events) && raw.events.length > 0) {
+        const activeEventId = raw.events.some(e => e.id === raw.activeEventId) ? raw.activeEventId : raw.events[0].id;
+        return {
+          lang: raw.lang === "en" ? "en" : "th",
+          view: raw.view === "event" ? "event" : "home",
+          activeEventId,
+          activeTab: ["60", "65", "70", "75", "schedule"].includes(raw.activeTab) ? raw.activeTab : "60",
+          portalTitle: raw.portalTitle || DEFAULT_STATE.portalTitle,
+          portalSubtitle: raw.portalSubtitle || DEFAULT_STATE.portalSubtitle,
+          events: raw.events.map(ev => ({
+            ...createEventFromTemplate({
+              id: ev.id,
+              titleTh: ev.title?.th,
+              titleEn: ev.title?.en,
+              year: ev.year,
+              subtitleTh: ev.subtitle?.th,
+              subtitleEn: ev.subtitle?.en,
+              driveUrl: ev.driveUrl || "",
+              driveLabelTh: ev.driveLabel?.th,
+              driveLabelEn: ev.driveLabel?.en,
+              points: ev.points,
+              headers: ev.headers,
+              templateDivisions: ev.divisions,
+              resetScores: false
+            })
+          }))
+        };
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
     function loadState() {
       try {
         if (location.hash && location.hash.startsWith("#data=")) {
           const decoded = decodeState(decodeURIComponent(location.hash.slice(6)));
-          return {
-            ...DEFAULT_STATE,
-            ...decoded,
-            points: { ...DEFAULT_STATE.points, ...(decoded.points || {}) }
-          };
+          return normalizeState(decoded);
         }
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
-          return {
-            ...DEFAULT_STATE,
-            ...parsed,
-            points: { ...DEFAULT_STATE.points, ...(parsed.points || {}) }
-          };
+          return normalizeState(JSON.parse(saved));
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     let state = loadState();
+
+    function currentEvent() {
+      let ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) {
+        ev = state.events[0];
+        state.activeEventId = ev.id;
+      }
+      return ev;
+    }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -194,6 +351,8 @@
       const t = I18N[state.lang];
       if (isAdmin) {
         isAdmin = false;
+        showCreateModal = false;
+        editingEventId = null;
         showToast(t.viewerMode);
         render();
         return;
@@ -209,8 +368,139 @@
       }
     }
 
+    function openEvent(eventId) {
+      state.activeEventId = eventId;
+      state.view = "event";
+      saveState();
+      render();
+    }
+
+    function goHome() {
+      state.view = "home";
+      saveState();
+      render();
+    }
+
+    function submitCreateEvent(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const t = I18N[state.lang];
+      const titleTh = document.getElementById("new_title_th").value.trim();
+      const titleEn = document.getElementById("new_title_en").value.trim() || titleTh;
+      const year = document.getElementById("new_year").value.trim() || "2027";
+      const subtitleTh = document.getElementById("new_sub_th").value.trim();
+      const subtitleEn = document.getElementById("new_sub_en").value.trim() || subtitleTh;
+      const driveUrl = document.getElementById("new_drive_url").value.trim();
+      const sourceId = document.getElementById("new_copy_from").value;
+
+      if (!titleTh && !titleEn) return;
+
+      const sourceEv = state.events.find(ev => ev.id === sourceId);
+      const newEv = createEventFromTemplate({
+        id: "evt_" + Date.now(),
+        titleTh: titleTh || titleEn,
+        titleEn: titleEn || titleTh,
+        year,
+        subtitleTh: subtitleTh || `ปีการแข่งขัน ${year}`,
+        subtitleEn: subtitleEn || `Season ${year}`,
+        driveUrl,
+        points: sourceEv ? sourceEv.points : { win: 6, draw: 3, loss: 1 },
+        headers: sourceEv ? sourceEv.headers : BASE_HEADERS,
+        templateDivisions: sourceEv ? sourceEv.divisions : BASE_DIVISIONS,
+        resetScores: true
+      });
+
+      state.events.unshift(newEv);
+      state.activeEventId = newEv.id;
+      showCreateModal = false;
+      saveState();
+      showToast(t.eventCreatedToast);
+      render();
+    }
+
+    function saveEditedEvent(e, eventId) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const ev = state.events.find(item => item.id === eventId);
+      if (!ev) return;
+      ev.title.th = document.getElementById("edit_title_th_" + eventId).value.trim() || ev.title.th;
+      ev.title.en = document.getElementById("edit_title_en_" + eventId).value.trim() || ev.title.en;
+      ev.year = document.getElementById("edit_year_" + eventId).value.trim() || ev.year;
+      ev.subtitle.th = document.getElementById("edit_sub_th_" + eventId).value.trim();
+      ev.subtitle.en = document.getElementById("edit_sub_en_" + eventId).value.trim();
+      ev.driveUrl = document.getElementById("edit_drive_" + eventId).value.trim();
+      ev.driveLabel.th = document.getElementById("edit_drive_lbl_th_" + eventId).value.trim() || ev.driveLabel.th;
+      ev.driveLabel.en = document.getElementById("edit_drive_lbl_en_" + eventId).value.trim() || ev.driveLabel.en;
+      editingEventId = null;
+      saveState();
+      showToast(I18N[state.lang].eventUpdatedToast);
+      render();
+    }
+
+    function deleteEvent(eventId) {
+      if (!isAdmin) return;
+      const t = I18N[state.lang];
+      if (state.events.length <= 1) {
+        showToast(t.cannotDeleteLast);
+        return;
+      }
+      if (!confirm(t.confirmDeleteEvent)) return;
+      state.events = state.events.filter(e => e.id !== eventId);
+      if (state.activeEventId === eventId) {
+        state.activeEventId = state.events[0].id;
+      }
+      saveState();
+      render();
+    }
+
+    function updatePortalBanner(langKey, field, val) {
+      if (!isAdmin) return;
+      state[field][langKey] = val;
+      saveState();
+    }
+
+    function updateHeaderField(fieldKey, val) {
+      if (!isAdmin) return;
+      const ev = currentEvent();
+      ev.headers[state.lang][fieldKey] = val;
+      saveState();
+      render();
+    }
+
+    function updateDivisionMeta(divKey, field, val) {
+      if (!isAdmin) return;
+      const ev = currentEvent();
+      ev.divisions[divKey][field][state.lang] = val;
+      saveState();
+      render();
+    }
+
+    function updateTeamName(divKey, teamIdx, newName) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      const oldName = div.teams[teamIdx];
+      const trimmed = String(newName || "").trim();
+      if (!trimmed || trimmed === oldName) return;
+      div.teams[teamIdx] = trimmed;
+      div.matches.forEach(m => {
+        if (m.home === oldName) m.home = trimmed;
+        if (m.away === oldName) m.away = trimmed;
+      });
+      saveState();
+      render();
+    }
+
+    function updateScheduleMeta(divKey, idx, field, value) {
+      if (!isAdmin) return;
+      const m = currentEvent().divisions[divKey].matches[idx];
+      m[field] = value;
+      saveState();
+      render();
+    }
+
     function calcTable(divKey) {
-      const div = state.divisions[divKey];
+      const ev = currentEvent();
+      const div = ev.divisions[divKey];
       const rows = {};
       div.teams.forEach(t => {
         rows[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
@@ -223,14 +513,14 @@
         rows[m.home].gf += hs; rows[m.home].ga += as;
         rows[m.away].gf += as; rows[m.away].ga += hs;
         if (hs > as) {
-          rows[m.home].w++; rows[m.home].pts += Number(state.points.win);
-          rows[m.away].l++; rows[m.away].pts += Number(state.points.loss);
+          rows[m.home].w++; rows[m.home].pts += Number(ev.points.win);
+          rows[m.away].l++; rows[m.away].pts += Number(ev.points.loss);
         } else if (hs < as) {
-          rows[m.away].w++; rows[m.away].pts += Number(state.points.win);
-          rows[m.home].l++; rows[m.home].pts += Number(state.points.loss);
+          rows[m.away].w++; rows[m.away].pts += Number(ev.points.win);
+          rows[m.home].l++; rows[m.home].pts += Number(ev.points.loss);
         } else {
-          rows[m.home].d++; rows[m.home].pts += Number(state.points.draw);
-          rows[m.away].d++; rows[m.away].pts += Number(state.points.draw);
+          rows[m.home].d++; rows[m.home].pts += Number(ev.points.draw);
+          rows[m.away].d++; rows[m.away].pts += Number(ev.points.draw);
         }
       });
       return Object.values(rows)
@@ -240,7 +530,7 @@
 
     function updateMatch(divKey, idx, field, value) {
       if (!isAdmin) return;
-      const m = state.divisions[divKey].matches[idx];
+      const m = currentEvent().divisions[divKey].matches[idx];
       if (field === "done") m.done = Boolean(value);
       else m[field] = Math.max(0, parseInt(value || 0, 10) || 0);
       saveState();
@@ -249,7 +539,7 @@
 
     function stepScore(divKey, idx, field, delta) {
       if (!isAdmin) return;
-      const m = state.divisions[divKey].matches[idx];
+      const m = currentEvent().divisions[divKey].matches[idx];
       m[field] = Math.max(0, (Number(m[field]) || 0) + delta);
       m.done = true;
       saveState();
@@ -282,45 +572,290 @@
       `;
     }
 
-    function render() {
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function renderHome() {
       const t = I18N[state.lang];
+      const lang = state.lang;
+
+      const createModalHtml = (isAdmin && showCreateModal) ? `
+        <div class="bg-white rounded-2xl shadow-lg border-2 border-teal-500 p-5 mb-6 no-print">
+          <h2 class="text-lg font-bold text-slate-900 mb-3">${t.createEventTitle}</h2>
+          <form onsubmit="submitCreateEvent(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventNameThLabel} *</label>
+              <input id="new_title_th" type="text" required placeholder="เช่น การแข่งขันฟุตบอลอาวุโสนานาชาติ หัวหิน" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventNameEnLabel}</label>
+              <input id="new_title_en" type="text" placeholder="e.g. Hua Hin International Senior Soccer Tournament" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventYearLabel} *</label>
+              <input id="new_year" type="text" required value="2027" class="w-full border rounded-lg px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.copyFromLabel}</label>
+              <select id="new_copy_from" class="w-full border rounded-lg px-3 py-2 bg-white">
+                ${state.events.map(ev => `<option value="${ev.id}">${escapeAttr(ev.title[lang])} (${escapeAttr(ev.year)})</option>`).join("")}
+                <option value="">${t.blankTemplate}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubThLabel}</label>
+              <input id="new_sub_th" type="text" placeholder="เช่น 1 - 5 ธันวาคม 2027 • หัวหิน" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubEnLabel}</label>
+              <input id="new_sub_en" type="text" placeholder="e.g. Dec 1 - 5, 2027 • Hua Hin" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveUrlLabel}</label>
+              <input id="new_drive_url" type="url" placeholder="https://drive.google.com/drive/folders/..." class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+              <button type="button" onclick="showCreateModal=false;render()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold">${t.saveCreateBtn}</button>
+            </div>
+          </form>
+        </div>
+      ` : "";
+
+      const cardsHtml = state.events.map(ev => {
+        const isEditing = isAdmin && editingEventId === ev.id;
+        const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
+
+        if (isEditing) {
+          return `
+            <div class="bg-white rounded-2xl shadow-md border-2 border-indigo-500 p-5">
+              <form onsubmit="saveEditedEvent(event, '${ev.id}')" class="space-y-3 text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventNameThLabel}</label>
+                    <input id="edit_title_th_${ev.id}" type="text" value="${escapeAttr(ev.title.th)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventNameEnLabel}</label>
+                    <input id="edit_title_en_${ev.id}" type="text" value="${escapeAttr(ev.title.en)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventYearLabel}</label>
+                    <input id="edit_year_${ev.id}" type="text" value="${escapeAttr(ev.year)}" class="w-full border rounded-lg px-3 py-1.5 font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveUrlLabel}</label>
+                    <input id="edit_drive_${ev.id}" type="url" value="${escapeAttr(ev.driveUrl)}" placeholder="https://drive.google.com/..." class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubThLabel}</label>
+                    <input id="edit_sub_th_${ev.id}" type="text" value="${escapeAttr(ev.subtitle.th)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubEnLabel}</label>
+                    <input id="edit_sub_en_${ev.id}" type="text" value="${escapeAttr(ev.subtitle.en)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveLabelThInput}</label>
+                    <input id="edit_drive_lbl_th_${ev.id}" type="text" value="${escapeAttr(ev.driveLabel.th)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveLabelEnInput}</label>
+                    <input id="edit_drive_lbl_en_${ev.id}" type="text" value="${escapeAttr(ev.driveLabel.en)}" class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="editingEventId=null;render()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
+                  <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">${t.saveCreateBtn}</button>
+                </div>
+              </form>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition border border-slate-200 p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-extrabold bg-blue-900 text-amber-300">
+                  ${escapeAttr(ev.year)}
+                </span>
+                ${isAdmin ? `
+                  <div class="flex items-center gap-1.5 no-print">
+                    <button onclick="editingEventId='${ev.id}';render()" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">${t.editEventCard}</button>
+                    <button onclick="deleteEvent('${ev.id}')" class="px-2.5 py-1 rounded text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">${t.deleteEventBtn}</button>
+                  </div>
+                ` : ''}
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 leading-snug">${escapeAttr(ev.title[lang])}</h2>
+              <p class="text-sm text-slate-500 mt-1.5">${escapeAttr(ev.subtitle[lang])}</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-2 border-t border-slate-100">
+              <button onclick="openEvent('${ev.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm text-center shadow-sm">
+                ${t.enterEvent}
+              </button>
+              ${hasDrive ? `
+                <a href="${escapeAttr(ev.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-1.5 shadow-sm">
+                  <span>📷</span>
+                  <span>${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}</span>
+                </a>
+              ` : (isAdmin ? `
+                <button onclick="editingEventId='${ev.id}';render()" class="px-3 py-2.5 rounded-xl border border-dashed border-slate-300 text-slate-500 hover:text-slate-800 hover:border-slate-400 text-xs font-semibold">
+                  + ${t.driveUrlLabel}
+                </button>
+              ` : '')}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("app").innerHTML = `
+        <header class="bg-slate-900 text-white rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
+                ${isAdmin ? t.adminMode : t.viewerMode}
+              </span>
+            </div>
+            ${isAdmin ? `
+              <input type="text" value="${escapeAttr(state.portalTitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalTitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1.5 text-xl md:text-2xl font-bold text-white mb-1.5" />
+              <input type="text" value="${escapeAttr(state.portalSubtitle[lang])}" onchange="updatePortalBanner('${lang}', 'portalSubtitle', this.value)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-1 text-sm text-slate-200" />
+            ` : `
+              <h1 class="text-2xl md:text-3xl font-bold">${escapeAttr(state.portalTitle[lang])}</h1>
+              <p class="text-slate-300 text-sm mt-1.5">${escapeAttr(state.portalSubtitle[lang])}</p>
+            `}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            ${isAdmin ? `
+              <button onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 shadow">
+                ${t.createEventBtn}
+              </button>
+            ` : ''}
+            <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
+            <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
+            <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-semibold ${isAdmin ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+              ${isAdmin ? t.logoutAdmin : t.loginAdmin}
+            </button>
+            <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
+          </div>
+        </header>
+
+        ${isAdmin ? `
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 mb-5 text-sm font-medium no-print">
+            ${t.adminHomeBanner}
+          </div>
+        ` : ''}
+
+        ${createModalHtml}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function renderEvent() {
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const ev = currentEvent();
+      const hdr = ev.headers[lang];
       const divKeys = ["60", "65", "70", "75"];
+      const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
 
       const tabsHtml = [
         ...divKeys.map(k => `
           <button onclick="state.activeTab='${k}';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === k ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
-            ${state.divisions[k].tabName[state.lang]}
+            ${escapeAttr(ev.divisions[k].tabName[lang])}
           </button>`),
         `<button onclick="state.activeTab='schedule';saveState();render()" class="px-4 py-2 rounded-lg font-semibold text-sm ${state.activeTab === 'schedule' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'}">
-          ${t.scheduleTab}
+          ${escapeAttr(hdr.scheduleTab)}
         </button>`
       ].join("");
 
+      const headerEditorHtml = isAdmin ? `
+        <details class="bg-white rounded-xl shadow p-4 mb-5 no-print border border-indigo-200">
+          <summary class="cursor-pointer font-bold text-sm text-indigo-800">${t.headerSettings}</summary>
+          <div class="mt-3 pt-3 border-t border-slate-200 space-y-3 text-xs">
+            ${state.activeTab !== "schedule" ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">${t.divTitleLabel}</label>
+                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].name[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'name', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">${t.divTabLabel}</label>
+                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].tabName[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'tabName', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">${t.divVenueLabel}</label>
+                  <input type="text" value="${escapeAttr(ev.divisions[state.activeTab].venue[lang])}" onchange="updateDivisionMeta('${state.activeTab}', 'venue', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">${t.fixturesTitleLabel}</label>
+                <input type="text" value="${escapeAttr(hdr.fixtures)}" onchange="updateHeaderField('fixtures', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">${t.scheduleTabLabel}</label>
+                <input type="text" value="${escapeAttr(hdr.scheduleTab)}" onchange="updateHeaderField('scheduleTab', this.value)" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">${t.colHeadersLabel}</label>
+              <div class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-2">
+                ${["rank","team","p","w","d","l","gf","ga","gd","pts"].map(colKey => `
+                  <input type="text" value="${escapeAttr(hdr[colKey])}" onchange="updateHeaderField('${colKey}', this.value)" class="border rounded px-2 py-1 text-center font-semibold" />
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </details>
+      ` : "";
+
       let bodyHtml = "";
       if (state.activeTab !== "schedule") {
-        const div = state.divisions[state.activeTab];
+        const div = ev.divisions[state.activeTab];
         const table = calcTable(state.activeTab);
+
+        const teamEditorHtml = isAdmin ? `
+          <div class="mt-4 pt-4 border-t border-slate-200 no-print">
+            <h3 class="text-sm font-bold text-slate-800 mb-2">${t.teamSettings}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${div.teams.map((teamName, tIdx) => `
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-500 w-5">${tIdx + 1}.</span>
+                  <input type="text" value="${escapeAttr(teamName)}" placeholder="${t.teamPlaceholder}" onchange="updateTeamName('${state.activeTab}', ${tIdx}, this.value)" class="w-full border rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:bg-white" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
+
         bodyHtml = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 bg-white rounded-xl shadow p-4">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-lg font-bold">${div.name[state.lang]}</h2>
-                <span class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600">${div.venue[state.lang]}</span>
+                <h2 class="text-lg font-bold">${escapeAttr(div.name[lang])} (${escapeAttr(ev.year)})</h2>
+                <span class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600">${escapeAttr(div.venue[lang])}</span>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-sm border-collapse">
                   <thead>
                     <tr class="bg-slate-800 text-white">
-                      <th class="p-2 text-center">#</th>
-                      <th class="p-2 text-left">${t.team}</th>
-                      <th class="p-2 text-center">${t.p}</th>
-                      <th class="p-2 text-center">${t.w}</th>
-                      <th class="p-2 text-center">${t.d}</th>
-                      <th class="p-2 text-center">${t.l}</th>
-                      <th class="p-2 text-center">${t.gf}</th>
-                      <th class="p-2 text-center">${t.ga}</th>
-                      <th class="p-2 text-center">${t.gd}</th>
-                      <th class="p-2 text-center font-bold">${t.pts}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.rank)}</th>
+                      <th class="p-2 text-left">${escapeAttr(hdr.team)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.p)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.w)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.d)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.l)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.gf)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.ga)}</th>
+                      <th class="p-2 text-center">${escapeAttr(hdr.gd)}</th>
+                      <th class="p-2 text-center font-bold">${escapeAttr(hdr.pts)}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -330,7 +865,7 @@
                       return `
                         <tr class="border-b ${rowCls}">
                           <td class="p-2 text-center">${i + 1}</td>
-                          <td class="p-2">${r.team}</td>
+                          <td class="p-2">${escapeAttr(r.team)}</td>
                           <td class="p-2 text-center">${r.p}</td>
                           <td class="p-2 text-center">${r.w}</td>
                           <td class="p-2 text-center">${r.d}</td>
@@ -344,15 +879,25 @@
                   </tbody>
                 </table>
               </div>
+              ${teamEditorHtml}
             </div>
 
             <div class="lg:col-span-5 bg-white rounded-xl shadow p-4">
-              <h2 class="text-lg font-bold mb-3">${t.fixtures} (${div.matches.length})</h2>
+              <h2 class="text-lg font-bold mb-3">${escapeAttr(hdr.fixtures)} (${div.matches.length})</h2>
               <div class="space-y-2.5">
                 ${div.matches.map((m, idx) => `
                   <div class="p-3 rounded-lg border ${m.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
-                    <div class="flex justify-between items-center text-xs text-slate-500 mb-1.5">
-                      <span>${m.date} • ${m.time}</span>
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 mb-1.5">
+                      ${isAdmin ? `
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span>${t.dateLabel}:</span>
+                          <input type="text" value="${escapeAttr(m.date)}" onchange="updateScheduleMeta('${state.activeTab}', ${idx}, 'date', this.value)" class="border rounded px-1.5 py-0.5 text-xs text-slate-800 w-28" />
+                          <span>${t.timeLabel}:</span>
+                          <input type="text" value="${escapeAttr(m.time)}" onchange="updateScheduleMeta('${state.activeTab}', ${idx}, 'time', this.value)" class="border rounded px-1.5 py-0.5 text-xs text-slate-800 w-24" />
+                        </div>
+                      ` : `
+                        <span>${escapeAttr(m.date)} • ${escapeAttr(m.time)}</span>
+                      `}
                       ${isAdmin ? `
                         <label class="inline-flex items-center gap-1 cursor-pointer">
                           <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${state.activeTab}', ${idx}, 'done', this.checked)" />
@@ -365,13 +910,13 @@
                       `}
                     </div>
                     <div class="grid grid-cols-12 items-center gap-1 text-sm">
-                      <div class="col-span-4 font-medium truncate">${m.home}</div>
+                      <div class="col-span-4 font-medium truncate">${escapeAttr(m.home)}</div>
                       <div class="col-span-4 flex items-center justify-center gap-1">
                         ${renderScoreControl(state.activeTab, idx, 'hScore', m.hScore)}
                         <span class="font-bold text-slate-400">:</span>
                         ${renderScoreControl(state.activeTab, idx, 'aScore', m.aScore)}
                       </div>
-                      <div class="col-span-4 font-medium text-right truncate">${m.away}</div>
+                      <div class="col-span-4 font-medium text-right truncate">${escapeAttr(m.away)}</div>
                     </div>
                   </div>`).join("")}
               </div>
@@ -380,14 +925,14 @@
       } else {
         const all = [];
         divKeys.forEach(k => {
-          state.divisions[k].matches.forEach((m, idx) => {
-            all.push({ ...m, divKey: k, idx, divName: state.divisions[k].tabName[state.lang], venue: state.divisions[k].venue[state.lang] });
+          ev.divisions[k].matches.forEach((m, idx) => {
+            all.push({ ...m, divKey: k, idx, divName: ev.divisions[k].tabName[lang], venue: ev.divisions[k].venue[lang] });
           });
         });
         all.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
         bodyHtml = `
           <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
-            <h2 class="text-lg font-bold mb-3">${t.scheduleTab}</h2>
+            <h2 class="text-lg font-bold mb-3">${escapeAttr(hdr.scheduleTab)} (${escapeAttr(ev.year)})</h2>
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="bg-slate-800 text-white">
@@ -402,15 +947,20 @@
               <tbody>
                 ${all.map(m => `
                   <tr class="border-b">
-                    <td class="p-2 whitespace-nowrap">${m.date} (${m.time})</td>
-                    <td class="p-2 whitespace-nowrap">${m.divName}</td>
-                    <td class="p-2 text-right font-medium">${m.home}</td>
+                    <td class="p-2 whitespace-nowrap">
+                      ${isAdmin ? `
+                        <input type="text" value="${escapeAttr(m.date)}" onchange="updateScheduleMeta('${m.divKey}', ${m.idx}, 'date', this.value)" class="border rounded px-1.5 py-0.5 text-xs w-28 mr-1" />
+                        <input type="text" value="${escapeAttr(m.time)}" onchange="updateScheduleMeta('${m.divKey}', ${m.idx}, 'time', this.value)" class="border rounded px-1.5 py-0.5 text-xs w-24" />
+                      ` : `${escapeAttr(m.date)} (${escapeAttr(m.time)})`}
+                    </td>
+                    <td class="p-2 whitespace-nowrap">${escapeAttr(m.divName)}</td>
+                    <td class="p-2 text-right font-medium">${escapeAttr(m.home)}</td>
                     <td class="p-2 text-center whitespace-nowrap">
                       ${renderScoreControl(m.divKey, m.idx, 'hScore', m.hScore)}
                       <span class="mx-1 font-bold text-slate-400">:</span>
                       ${renderScoreControl(m.divKey, m.idx, 'aScore', m.aScore)}
                     </td>
-                    <td class="p-2 font-medium">${m.away}</td>
+                    <td class="p-2 font-medium">${escapeAttr(m.away)}</td>
                     <td class="p-2 text-center">
                       ${isAdmin ? `
                         <input type="checkbox" ${m.done ? 'checked' : ''} onchange="updateMatch('${m.divKey}', ${m.idx}, 'done', this.checked)" />
@@ -429,15 +979,26 @@
       document.getElementById("app").innerHTML = `
         <header class="bg-slate-900 text-white rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div class="flex flex-wrap items-center gap-2 mb-1">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button onclick="goHome()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white no-print">
+                ${t.backHome}
+              </button>
               <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${isAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
                 ${isAdmin ? t.adminMode : t.viewerMode}
               </span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-extrabold bg-blue-500/30 text-amber-300 border border-blue-400/40">
+                ${escapeAttr(ev.year)}
+              </span>
             </div>
-            <h1 class="text-xl md:text-2xl font-bold">${t.title}</h1>
-            <p class="text-slate-300 text-sm mt-1">${t.subtitle}</p>
+            <h1 class="text-xl md:text-2xl font-bold">${escapeAttr(ev.title[lang])} (${escapeAttr(ev.year)})</h1>
+            <p class="text-slate-300 text-sm mt-1">${escapeAttr(ev.subtitle[lang])}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
+            ${hasDrive ? `
+              <a href="${escapeAttr(ev.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">
+                📷 ${escapeAttr(ev.driveLabel[lang] || t.openPhotos)}
+              </a>
+            ` : ''}
             <button onclick="state.lang='th';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='th'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">TH</button>
             <button onclick="state.lang='en';saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
             <button onclick="toggleAdmin()" class="px-3 py-1.5 rounded text-xs font-semibold ${isAdmin ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
@@ -446,30 +1007,32 @@
             <button onclick="copyShareLink()" class="px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">${t.share}</button>
             <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-500">${t.print}</button>
             ${isAdmin ? `
-              <button onclick="if(confirm('${t.reset}?')){localStorage.removeItem('${STORAGE_KEY}');location.hash='';state=JSON.parse(JSON.stringify(DEFAULT_STATE));render()}" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-700 hover:bg-rose-600">${t.reset}</button>
+              <button onclick="if(confirm('${t.reset}?')){Object.values(currentEvent().divisions).forEach(d=>d.matches.forEach(m=>{m.hScore=0;m.aScore=0;m.done=false;}));saveState();render()}" class="px-3 py-1.5 rounded text-xs font-semibold bg-rose-700 hover:bg-rose-600">${t.reset}</button>
             ` : ''}
           </div>
         </header>
+
+        ${headerEditorHtml}
 
         <div class="bg-white rounded-xl shadow p-4 mb-5 flex flex-wrap items-center justify-between gap-4 no-print">
           <div class="flex flex-wrap gap-2">${tabsHtml}</div>
           <div class="flex flex-wrap items-center gap-3 text-sm">
             <label class="flex items-center gap-1">${t.win}:
               ${isAdmin
-                ? `<input type="number" value="${state.points.win}" onchange="state.points.win=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${state.points.win}</span>`}
+                ? `<input type="number" value="${ev.points.win}" onchange="currentEvent().points.win=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${ev.points.win}</span>`}
               ${t.ptsLabel}
             </label>
             <label class="flex items-center gap-1">${t.draw}:
               ${isAdmin
-                ? `<input type="number" value="${state.points.draw}" onchange="state.points.draw=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${state.points.draw}</span>`}
+                ? `<input type="number" value="${ev.points.draw}" onchange="currentEvent().points.draw=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${ev.points.draw}</span>`}
               ${t.ptsLabel}
             </label>
             <label class="flex items-center gap-1">${t.loss}:
               ${isAdmin
-                ? `<input type="number" value="${state.points.loss}" onchange="state.points.loss=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
-                : `<span class="font-bold text-slate-800">${state.points.loss}</span>`}
+                ? `<input type="number" value="${ev.points.loss}" onchange="currentEvent().points.loss=Number(this.value)||0;saveState();render()" class="w-12 border rounded text-center" />`
+                : `<span class="font-bold text-slate-800">${ev.points.loss}</span>`}
               ${t.ptsLabel}
             </label>
           </div>
@@ -477,6 +1040,14 @@
 
         ${bodyHtml}
       `;
+    }
+
+    function render() {
+      if (state.view === "event") {
+        renderEvent();
+      } else {
+        renderHome();
+      }
     }
 
     render();
