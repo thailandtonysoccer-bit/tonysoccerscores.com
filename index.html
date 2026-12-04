@@ -46,6 +46,15 @@
     const HOURS_00_24 = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, "0"));
     const MINUTES_00_60 = Array.from({ length: 61 }, (_, i) => String(i).padStart(2, "0"));
 
+    const DEFAULT_SCORING_FORMULA = {
+      winBase: 6,
+      drawBase: 3,
+      lossBase: 0,
+      goalBonusPerGoal: 1,
+      maxGoalBonus: 3,
+      cleanSheetBonus: 1
+    };
+
     const BASE_DIVISIONS = {
       "60": {
         name: { th: "ตารางคะแนน รุ่น 60 ปี", en: "60+ Division Standings" },
@@ -172,6 +181,10 @@
           en: opts.driveLabelEn || "View Tournament Photos (Google Drive)"
         },
         points: { ...(opts.points || { win: 6, draw: 3, loss: 1 }) },
+        scoringFormula: {
+          ...DEFAULT_SCORING_FORMULA,
+          ...(opts.scoringFormula || {})
+        },
         scoringRulesText: {
           th: opts.scoringRulesTh ?? DEFAULT_SCORING_RULES_TEXT.th,
           en: opts.scoringRulesEn ?? DEFAULT_SCORING_RULES_TEXT.en
@@ -231,10 +244,18 @@
         cancelBtn: "ยกเลิก",
         editBtn: "แก้ไข",
         closeEditBtn: "ปิดช่องแก้",
+        resetFormulaBtn: "คืนค่าสูตรเริ่มต้น",
         editPointsBtn: "แก้คะแนนในตาราง",
         resetAutoPtsBtn: "คืนค่าคำนวณอัตโนมัติ",
         scoringRulesBtn: "กฎการให้คะแนน",
         scoringRulesTitle: "กฎการให้คะแนน (Scoring Rules)",
+        formulaSectionTitle: "ตัวเลขสูตรคำนวณคะแนน (แก้ไขซ้ำได้)",
+        winBaseLabel: "แต้มชนะพื้นฐาน",
+        drawBaseLabel: "แต้มเสมอพื้นฐาน",
+        lossBaseLabel: "แต้มแพ้พื้นฐาน",
+        goalBonusPerGoalLabel: "โบนัสต่อประตูที่ยิงได้",
+        maxGoalBonusLabel: "โบนัสประตูสูงสุด",
+        cleanSheetBonusLabel: "โบนัสไม่เสียประตู / 0-0",
         scoringRulesThLabel: "ข้อความกฎการให้คะแนน (ภาษาไทย)",
         scoringRulesEnLabel: "ข้อความกฎการให้คะแนน (ภาษาอังกฤษ)",
         editEventCard: "แปะลิงก์ Drive / แก้ไขรายการ",
@@ -303,10 +324,18 @@
         cancelBtn: "Cancel",
         editBtn: "Edit",
         closeEditBtn: "Hide",
+        resetFormulaBtn: "Reset Default Formula",
         editPointsBtn: "Edit Table Points",
         resetAutoPtsBtn: "Reset Auto Points",
         scoringRulesBtn: "Scoring Rules",
         scoringRulesTitle: "Scoring Rules",
+        formulaSectionTitle: "Scoring Formula Values (Re-editable)",
+        winBaseLabel: "Win Base Pts",
+        drawBaseLabel: "Draw Base Pts",
+        lossBaseLabel: "Loss Base Pts",
+        goalBonusPerGoalLabel: "Bonus / Goal Scored",
+        maxGoalBonusLabel: "Max Goal Bonus",
+        cleanSheetBonusLabel: "Clean Sheet / 0-0 Bonus",
         scoringRulesThLabel: "Scoring Rules Text (Thai)",
         scoringRulesEnLabel: "Scoring Rules Text (English)",
         editEventCard: "Drive Link / Edit Event",
@@ -371,19 +400,47 @@
     let customDateFlags = {};
     let toastTimer = null;
 
+    function getScoringFormula() {
+      const ev = currentEvent();
+      return {
+        ...DEFAULT_SCORING_FORMULA,
+        ...(ev.scoringFormula || {})
+      };
+    }
+
     function computeMatchPoints(scored, conceded) {
+      const f = getScoringFormula();
       const gf = Math.max(0, Number(scored) || 0);
       const ga = Math.max(0, Number(conceded) || 0);
-      const goalBonus = Math.min(3, gf);
+      const goalBonus = Math.min(Number(f.maxGoalBonus) || 0, gf * (Number(f.goalBonusPerGoal) || 0));
+      const cleanSheetBonus = Number(f.cleanSheetBonus) || 0;
       if (gf > ga) {
-        const cleanSheetBonus = ga === 0 ? 1 : 0;
-        return 6 + goalBonus + cleanSheetBonus;
+        return (Number(f.winBase) || 0) + goalBonus + (ga === 0 ? cleanSheetBonus : 0);
       }
       if (gf === ga) {
-        const zeroZeroBonus = (gf === 0 && ga === 0) ? 1 : 0;
-        return 3 + goalBonus + zeroZeroBonus;
+        return (Number(f.drawBase) || 0) + goalBonus + ((gf === 0 && ga === 0) ? cleanSheetBonus : 0);
       }
-      return goalBonus;
+      return (Number(f.lossBase) || 0) + goalBonus;
+    }
+
+    function updateScoringFormulaValue(fieldKey, rawVal) {
+      if (!isAdmin) return;
+      const ev = currentEvent();
+      ev.scoringFormula = {
+        ...DEFAULT_SCORING_FORMULA,
+        ...(ev.scoringFormula || {}),
+        [fieldKey]: Number(rawVal) || 0
+      };
+      markAdminDraft();
+      render();
+    }
+
+    function resetScoringFormula() {
+      if (!isAdmin) return;
+      const ev = currentEvent();
+      ev.scoringFormula = { ...DEFAULT_SCORING_FORMULA };
+      markAdminDraft();
+      render();
     }
 
     function triggerPrintMode(mode) {
@@ -448,6 +505,7 @@
               driveLabelTh: ev.driveLabel?.th,
               driveLabelEn: ev.driveLabel?.en,
               points: ev.points,
+              scoringFormula: ev.scoringFormula,
               scoringRulesTh: ev.scoringRulesText?.th,
               scoringRulesEn: ev.scoringRulesText?.en,
               headers: ev.headers,
@@ -538,6 +596,9 @@
       }
       if (!ev.scoringRulesText) {
         ev.scoringRulesText = { ...DEFAULT_SCORING_RULES_TEXT };
+      }
+      if (!ev.scoringFormula) {
+        ev.scoringFormula = { ...DEFAULT_SCORING_FORMULA };
       }
       return ev;
     }
@@ -694,6 +755,7 @@
         subtitleEn: subtitleEn || `Season ${year}`,
         driveUrl,
         points: sourceEv ? sourceEv.points : { win: 6, draw: 3, loss: 1 },
+        scoringFormula: sourceEv?.scoringFormula,
         scoringRulesTh: sourceEv?.scoringRulesText?.th,
         scoringRulesEn: sourceEv?.scoringRulesText?.en,
         headers: sourceEv ? sourceEv.headers : BASE_HEADERS,
@@ -1488,6 +1550,7 @@
       const lang = state.lang;
       const ev = currentEvent();
       const h = ev.headers[lang];
+      const f = getScoringFormula();
       const isScheduleTab = state.activeTab === "schedule";
       const activeDivKey = isScheduleTab ? "60" : state.activeTab;
       const activeDiv = ev.divisions[activeDivKey];
@@ -1658,9 +1721,9 @@
 
       const scoringRulesBoxHtml = showScoringRulesPanel ? `
         <div class="bg-white rounded-2xl shadow-sm border border-amber-300 p-5 mb-6 text-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-base font-extrabold text-slate-900">📋 ${t.scoringRulesTitle}</h3>
-            <div class="flex items-center gap-2 no-print">
+            <div class="flex flex-wrap items-center gap-2 no-print">
               ${isAdmin ? `
                 <button
                   type="button"
@@ -1682,22 +1745,63 @@
           </div>
 
           ${(isAdmin && editingScoringRulesText) ? `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesEnLabel}</label>
-                <textarea
-                  rows="5"
-                  onchange="updateScoringRulesField('en', this.value)"
-                  class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
-                >${escapeAttr(ev.scoringRulesText.en)}</textarea>
+            <div class="space-y-4 pt-3 border-t border-slate-100">
+              <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-extrabold text-indigo-900">${t.formulaSectionTitle}</span>
+                  <button
+                    type="button"
+                    onclick="resetScoringFormula()"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200"
+                  >
+                    ${t.resetFormulaBtn}
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-xs">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.winBaseLabel}</label>
+                    <input type="number" value="${f.winBase}" onchange="updateScoringFormulaValue('winBase', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.drawBaseLabel}</label>
+                    <input type="number" value="${f.drawBase}" onchange="updateScoringFormulaValue('drawBase', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.lossBaseLabel}</label>
+                    <input type="number" value="${f.lossBase}" onchange="updateScoringFormulaValue('lossBase', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.goalBonusPerGoalLabel}</label>
+                    <input type="number" value="${f.goalBonusPerGoal}" onchange="updateScoringFormulaValue('goalBonusPerGoal', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.maxGoalBonusLabel}</label>
+                    <input type="number" value="${f.maxGoalBonus}" onchange="updateScoringFormulaValue('maxGoalBonus', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">${t.cleanSheetBonusLabel}</label>
+                    <input type="number" value="${f.cleanSheetBonus}" onchange="updateScoringFormulaValue('cleanSheetBonus', this.value)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-bold text-center" />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesThLabel}</label>
-                <textarea
-                  rows="5"
-                  onchange="updateScoringRulesField('th', this.value)"
-                  class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
-                >${escapeAttr(ev.scoringRulesText.th)}</textarea>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesEnLabel}</label>
+                  <textarea
+                    rows="5"
+                    onchange="updateScoringRulesField('en', this.value)"
+                    class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
+                  >${escapeAttr(ev.scoringRulesText.en)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesThLabel}</label>
+                  <textarea
+                    rows="5"
+                    onchange="updateScoringRulesField('th', this.value)"
+                    class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
+                  >${escapeAttr(ev.scoringRulesText.th)}</textarea>
+                </div>
               </div>
             </div>
           ` : `
