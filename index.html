@@ -52,6 +52,7 @@
         tabName: { th: "รุ่น 60 ปี", en: "60+ Division" },
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
+        manualPts: {},
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
@@ -70,6 +71,7 @@
         tabName: { th: "รุ่น 65 ปี", en: "65+ Division" },
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
+        manualPts: {},
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
@@ -88,6 +90,7 @@
         tabName: { th: "รุ่น 70 ปี", en: "70+ Division" },
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
+        manualPts: {},
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
@@ -106,6 +109,7 @@
         tabName: { th: "รุ่น 75 ปี", en: "75+ Division" },
         venue: { th: "สนามมังกี้ แอนด์ ฟิลด์", en: "Monkey & Field Football Club" },
         teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
+        manualPts: {},
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
@@ -124,18 +128,33 @@
       en: { rank: "#", team: "Team", p: "P", w: "W", d: "D", l: "L", gf: "GF", ga: "GA", gd: "GD", pts: "PTS", fixtures: "Match Fixtures", scheduleTab: "Daily Schedule" }
     };
 
+    const DEFAULT_SCORING_RULES_TEXT = {
+      en: [
+        "• Win: 6 pts + 1 pt per goal scored (up to 3 pts) + 1 bonus pt for keeping a clean sheet (max 10 pts).",
+        "• Draw: 3 pts + 1 pt per goal scored (up to 3 pts). A 0-0 draw earns +1 bonus pt (4 pts total); a 3-3 draw earns 6 pts total.",
+        "• Loss: 0 pts + 1 pt per goal scored (up to 3 pts, max 3 pts)."
+      ].join("\n"),
+      th: [
+        "• ชนะ: 6 คะแนน + ประตูที่ยิงได้ลูกละ 1 คะแนน (สูงสุด 3 คะแนน) + โบนัสไม่เสียประตูอีก 1 คะแนน (รวมสูงสุด 10 คะแนน)",
+        "• เสมอ: 3 คะแนน + ประตูที่ยิงได้ลูกละ 1 คะแนน (สูงสุด 3 คะแนน) โดยเสมอ 0-0 ได้โบนัสเพิ่ม 1 คะแนน (รวม 4 คะแนน) และเสมอ 3-3 ได้รวม 6 คะแนน",
+        "• แพ้: 0 คะแนน + ประตูที่ยิงได้ลูกละ 1 คะแนน (สูงสุด 3 คะแนน)"
+      ].join("\n")
+    };
+
     function createEventFromTemplate(opts = {}) {
       const divs = JSON.parse(JSON.stringify(opts.templateDivisions || BASE_DIVISIONS));
-      if (opts.resetScores) {
-        Object.values(divs).forEach(div => {
+      Object.values(divs).forEach(div => {
+        if (!div.manualPts || typeof div.manualPts !== "object") div.manualPts = {};
+        if (opts.resetScores) {
+          div.manualPts = {};
           div.matches = div.matches.map(m => ({
             ...m,
             hScore: 0,
             aScore: 0,
             done: false
           }));
-        });
-      }
+        }
+      });
       return {
         id: opts.id || ("evt_" + Date.now()),
         title: {
@@ -153,6 +172,10 @@
           en: opts.driveLabelEn || "View Tournament Photos (Google Drive)"
         },
         points: { ...(opts.points || { win: 6, draw: 3, loss: 1 }) },
+        scoringRulesText: {
+          th: opts.scoringRulesTh ?? DEFAULT_SCORING_RULES_TEXT.th,
+          en: opts.scoringRulesEn ?? DEFAULT_SCORING_RULES_TEXT.en
+        },
         headers: JSON.parse(JSON.stringify(opts.headers || BASE_HEADERS)),
         divisions: divs
       };
@@ -208,6 +231,12 @@
         cancelBtn: "ยกเลิก",
         editBtn: "แก้ไข",
         closeEditBtn: "ปิดช่องแก้",
+        editPointsBtn: "แก้คะแนนในตาราง",
+        resetAutoPtsBtn: "คืนค่าคำนวณอัตโนมัติ",
+        scoringRulesBtn: "กฎการให้คะแนน",
+        scoringRulesTitle: "กฎการให้คะแนน (Scoring Rules)",
+        scoringRulesThLabel: "ข้อความกฎการให้คะแนน (ภาษาไทย)",
+        scoringRulesEnLabel: "ข้อความกฎการให้คะแนน (ภาษาอังกฤษ)",
         editEventCard: "แปะลิงก์ Drive / แก้ไขรายการ",
         deleteEventBtn: "ลบรายการนี้",
         confirmDeleteEvent: "ต้องการลบรายการแข่งขันนี้ใช่หรือไม่?",
@@ -274,6 +303,12 @@
         cancelBtn: "Cancel",
         editBtn: "Edit",
         closeEditBtn: "Hide",
+        editPointsBtn: "Edit Table Points",
+        resetAutoPtsBtn: "Reset Auto Points",
+        scoringRulesBtn: "Scoring Rules",
+        scoringRulesTitle: "Scoring Rules",
+        scoringRulesThLabel: "Scoring Rules Text (Thai)",
+        scoringRulesEnLabel: "Scoring Rules Text (English)",
         editEventCard: "Drive Link / Edit Event",
         deleteEventBtn: "Delete",
         confirmDeleteEvent: "Delete this tournament event?",
@@ -323,6 +358,9 @@
     let isAdmin = false;
     let editingHeaderTitles = false;
     let editingDivisionTeams = false;
+    let editingStandingsPts = false;
+    let showScoringRulesPanel = false;
+    let editingScoringRulesText = false;
     let hasUnsavedChanges = false;
     let adminSnapshot = null;
     let showCreateModal = false;
@@ -332,6 +370,21 @@
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let toastTimer = null;
+
+    function computeMatchPoints(scored, conceded) {
+      const gf = Math.max(0, Number(scored) || 0);
+      const ga = Math.max(0, Number(conceded) || 0);
+      const goalBonus = Math.min(3, gf);
+      if (gf > ga) {
+        const cleanSheetBonus = ga === 0 ? 1 : 0;
+        return 6 + goalBonus + cleanSheetBonus;
+      }
+      if (gf === ga) {
+        const zeroZeroBonus = (gf === 0 && ga === 0) ? 1 : 0;
+        return 3 + goalBonus + zeroZeroBonus;
+      }
+      return goalBonus;
+    }
 
     function triggerPrintMode(mode) {
       showPrintMenu = false;
@@ -395,6 +448,8 @@
               driveLabelTh: ev.driveLabel?.th,
               driveLabelEn: ev.driveLabel?.en,
               points: ev.points,
+              scoringRulesTh: ev.scoringRulesText?.th,
+              scoringRulesEn: ev.scoringRulesText?.en,
               headers: ev.headers,
               templateDivisions: ev.divisions,
               resetScores: false
@@ -481,6 +536,9 @@
         ev = state.events[0];
         state.activeEventId = ev.id;
       }
+      if (!ev.scoringRulesText) {
+        ev.scoringRulesText = { ...DEFAULT_SCORING_RULES_TEXT };
+      }
       return ev;
     }
 
@@ -504,6 +562,8 @@
       hasUnsavedChanges = false;
       editingHeaderTitles = false;
       editingDivisionTeams = false;
+      editingStandingsPts = false;
+      editingScoringRulesText = false;
       showToast(I18N[state.lang].savedChangesToast);
       render();
     }
@@ -527,6 +587,8 @@
       showCreateModal = false;
       editingHeaderTitles = false;
       editingDivisionTeams = false;
+      editingStandingsPts = false;
+      editingScoringRulesText = false;
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].discardedChangesToast);
       render();
@@ -549,6 +611,8 @@
       isAdmin = false;
       editingHeaderTitles = false;
       editingDivisionTeams = false;
+      editingStandingsPts = false;
+      editingScoringRulesText = false;
       hasUnsavedChanges = false;
       adminSnapshot = null;
       showCreateModal = false;
@@ -571,6 +635,8 @@
         isAdmin = true;
         editingHeaderTitles = false;
         editingDivisionTeams = false;
+        editingStandingsPts = false;
+        editingScoringRulesText = false;
         hasUnsavedChanges = false;
         adminSnapshot = JSON.stringify(state);
         showToast(t.adminMode);
@@ -585,6 +651,8 @@
       state.view = "event";
       editingHeaderTitles = false;
       editingDivisionTeams = false;
+      editingStandingsPts = false;
+      editingScoringRulesText = false;
       showPrintMenu = false;
       if (!isAdmin) saveState();
       render();
@@ -594,6 +662,8 @@
       state.view = "home";
       editingHeaderTitles = false;
       editingDivisionTeams = false;
+      editingStandingsPts = false;
+      editingScoringRulesText = false;
       showSchedulerModal = false;
       showPrintMenu = false;
       if (!isAdmin) saveState();
@@ -624,6 +694,8 @@
         subtitleEn: subtitleEn || `Season ${year}`,
         driveUrl,
         points: sourceEv ? sourceEv.points : { win: 6, draw: 3, loss: 1 },
+        scoringRulesTh: sourceEv?.scoringRulesText?.th,
+        scoringRulesEn: sourceEv?.scoringRulesText?.en,
         headers: sourceEv ? sourceEv.headers : BASE_HEADERS,
         templateDivisions: sourceEv ? sourceEv.divisions : BASE_DIVISIONS,
         resetScores: true
@@ -688,6 +760,15 @@
       render();
     }
 
+    function updateScoringRulesField(langKey, val) {
+      if (!isAdmin) return;
+      const ev = currentEvent();
+      if (!ev.scoringRulesText) ev.scoringRulesText = { ...DEFAULT_SCORING_RULES_TEXT };
+      ev.scoringRulesText[langKey] = val;
+      markAdminDraft();
+      render();
+    }
+
     function updateHeaderField(fieldKey, val) {
       if (!isAdmin) return;
       const ev = currentEvent();
@@ -711,10 +792,35 @@
       const trimmed = String(newName || "").trim();
       if (!trimmed || trimmed === oldName) return;
       div.teams[teamIdx] = trimmed;
+      if (div.manualPts && Object.prototype.hasOwnProperty.call(div.manualPts, oldName)) {
+        div.manualPts[trimmed] = div.manualPts[oldName];
+        delete div.manualPts[oldName];
+      }
       div.matches.forEach(m => {
         if (m.home === oldName) m.home = trimmed;
         if (m.away === oldName) m.away = trimmed;
       });
+      markAdminDraft();
+      render();
+    }
+
+    function updateManualTeamPoints(divKey, teamName, rawVal) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!div.manualPts) div.manualPts = {};
+      if (rawVal === "" || rawVal === null || rawVal === undefined) {
+        delete div.manualPts[teamName];
+      } else {
+        div.manualPts[teamName] = Number(rawVal) || 0;
+      }
+      markAdminDraft();
+      render();
+    }
+
+    function resetDivisionManualPoints(divKey) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      div.manualPts = {};
       markAdminDraft();
       render();
     }
@@ -840,11 +946,23 @@
     }
 
     function calcTable(divKey) {
-      const ev = currentEvent();
-      const div = ev.divisions[divKey];
+      const div = currentEvent().divisions[divKey];
+      const manualPts = div.manualPts || {};
       const rows = {};
       div.teams.forEach(t => {
-        rows[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+        rows[t] = {
+          team: t,
+          p: 0,
+          w: 0,
+          d: 0,
+          l: 0,
+          gf: 0,
+          ga: 0,
+          gd: 0,
+          autoPts: 0,
+          pts: 0,
+          isManual: Object.prototype.hasOwnProperty.call(manualPts, t)
+        };
       });
       div.matches.forEach(m => {
         if (!m.done || !rows[m.home] || !rows[m.away]) return;
@@ -853,19 +971,25 @@
         rows[m.home].p++; rows[m.away].p++;
         rows[m.home].gf += hs; rows[m.home].ga += as;
         rows[m.away].gf += as; rows[m.away].ga += hs;
+        rows[m.home].autoPts += computeMatchPoints(hs, as);
+        rows[m.away].autoPts += computeMatchPoints(as, hs);
         if (hs > as) {
-          rows[m.home].w++; rows[m.home].pts += Number(ev.points.win);
-          rows[m.away].l++; rows[m.away].pts += Number(ev.points.loss);
+          rows[m.home].w++;
+          rows[m.away].l++;
         } else if (hs < as) {
-          rows[m.away].w++; rows[m.away].pts += Number(ev.points.win);
-          rows[m.home].l++; rows[m.home].pts += Number(ev.points.loss);
+          rows[m.away].w++;
+          rows[m.home].l++;
         } else {
-          rows[m.home].d++; rows[m.home].pts += Number(ev.points.draw);
-          rows[m.away].d++; rows[m.away].pts += Number(ev.points.draw);
+          rows[m.home].d++;
+          rows[m.away].d++;
         }
       });
       return Object.values(rows)
-        .map(r => ({ ...r, gd: r.gf - r.ga }))
+        .map(r => ({
+          ...r,
+          gd: r.gf - r.ga,
+          pts: r.isManual ? Number(manualPts[r.team]) || 0 : r.autoPts
+        }))
         .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || b.w - a.w || a.team.localeCompare(b.team));
     }
 
@@ -1371,15 +1495,34 @@
 
       const standingsHtml = !isScheduleTab ? (() => {
         const rows = calcTable(activeDivKey);
+        const hasAnyManual = Object.keys(activeDiv.manualPts || {}).length > 0;
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-standings-section">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(activeDiv.name[lang])}</h2>
                 <p class="text-xs text-slate-500">${escapeAttr(activeDiv.venue[lang])}</p>
               </div>
-              <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
-                ${t.win} ${ev.points.win} ${t.ptsLabel} • ${t.draw} ${ev.points.draw} ${t.ptsLabel} • ${t.loss} ${ev.points.loss} ${t.ptsLabel}
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                ${isAdmin ? `
+                  <button
+                    type="button"
+                    onclick="editingStandingsPts=!editingStandingsPts;render()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingStandingsPts ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                  >
+                    <span>✏️</span>
+                    <span>${editingStandingsPts ? t.closeEditBtn : t.editPointsBtn}</span>
+                  </button>
+                  ${hasAnyManual ? `
+                    <button
+                      type="button"
+                      onclick="resetDivisionManualPoints('${activeDivKey}')"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                    >
+                      ${t.resetAutoPtsBtn}
+                    </button>
+                  ` : ""}
+                ` : ""}
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -1410,7 +1553,18 @@
                       <td class="py-2.5 px-3 text-center">${r.gf}</td>
                       <td class="py-2.5 px-3 text-center">${r.ga}</td>
                       <td class="py-2.5 px-3 text-center font-semibold ${r.gd > 0 ? "text-emerald-700" : r.gd < 0 ? "text-rose-700" : "text-slate-600"}">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
-                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${r.pts}</td>
+                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
+                        ${(isAdmin && editingStandingsPts) ? `
+                          <input
+                            type="number"
+                            value="${r.pts}"
+                            onchange="updateManualTeamPoints('${activeDivKey}', '${escapeAttr(r.team).replace(/'/g, "&#39;")}', this.value)"
+                            class="w-16 border border-indigo-300 bg-indigo-50/50 rounded-md px-2 py-0.5 text-center text-sm font-extrabold text-slate-900"
+                          />
+                        ` : `
+                          <span>${r.pts}</span>
+                        `}
+                      </td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -1471,6 +1625,7 @@
             allItems.push({ ...m, divKey: dk, divLabel: dv.tabName[lang], venue: dv.venue[lang] });
           });
         });
+        allItems.sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0) || String(a.time || "").localeCompare(String(b.time || "")));
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
             <div class="px-5 py-4 border-b border-slate-200">
@@ -1500,6 +1655,58 @@
           </div>
         `;
       })() : "";
+
+      const scoringRulesBoxHtml = showScoringRulesPanel ? `
+        <div class="bg-white rounded-2xl shadow-sm border border-amber-300 p-5 mb-6 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-base font-extrabold text-slate-900">📋 ${t.scoringRulesTitle}</h3>
+            <div class="flex items-center gap-2 no-print">
+              ${isAdmin ? `
+                <button
+                  type="button"
+                  onclick="editingScoringRulesText=!editingScoringRulesText;render()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingScoringRulesText ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                >
+                  <span>✏️</span>
+                  <span>${editingScoringRulesText ? t.closeEditBtn : t.editBtn}</span>
+                </button>
+              ` : ""}
+              <button
+                type="button"
+                onclick="showScoringRulesPanel=false;editingScoringRulesText=false;render()"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
+              >
+                ${t.closeModalBtn}
+              </button>
+            </div>
+          </div>
+
+          ${(isAdmin && editingScoringRulesText) ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesEnLabel}</label>
+                <textarea
+                  rows="5"
+                  onchange="updateScoringRulesField('en', this.value)"
+                  class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
+                >${escapeAttr(ev.scoringRulesText.en)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.scoringRulesThLabel}</label>
+                <textarea
+                  rows="5"
+                  onchange="updateScoringRulesField('th', this.value)"
+                  class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"
+                >${escapeAttr(ev.scoringRulesText.th)}</textarea>
+              </div>
+            </div>
+          ` : `
+            <div class="whitespace-pre-line text-xs md:text-sm text-slate-700 leading-relaxed bg-amber-50/50 border border-amber-100 rounded-xl p-3.5">
+              ${escapeAttr(ev.scoringRulesText[lang])}
+            </div>
+          `}
+        </div>
+      ` : "";
 
       const adminEditorBoxHtml = (isAdmin && !isScheduleTab) ? `
         <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 no-print space-y-4 text-sm">
@@ -1662,6 +1869,19 @@
         ${standingsHtml}
         ${fixturesHtml}
         ${dailyScheduleHtml}
+
+        <div class="mb-6 no-print flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onclick="showScoringRulesPanel=!showScoringRulesPanel;if(!showScoringRulesPanel)editingScoringRulesText=false;render()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs md:text-sm font-extrabold transition shadow-sm ${showScoringRulesPanel ? 'bg-amber-400 text-slate-950' : 'bg-white hover:bg-amber-50 text-slate-900 border border-amber-300'}"
+          >
+            <span>📋</span>
+            <span>${t.scoringRulesBtn}</span>
+          </button>
+        </div>
+
+        ${scoringRulesBoxHtml}
       `;
     }
 
