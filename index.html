@@ -65,6 +65,7 @@
         finalPlacements: [],
         topScorerEnabled: false,
         showTopScorerTable: false,
+        topScorerHiddenByEye: false,
         scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
@@ -88,6 +89,7 @@
         finalPlacements: [],
         topScorerEnabled: false,
         showTopScorerTable: false,
+        topScorerHiddenByEye: false,
         scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
@@ -111,6 +113,7 @@
         finalPlacements: [],
         topScorerEnabled: false,
         showTopScorerTable: false,
+        topScorerHiddenByEye: false,
         scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
@@ -134,6 +137,7 @@
         finalPlacements: [],
         topScorerEnabled: false,
         showTopScorerTable: false,
+        topScorerHiddenByEye: false,
         scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true },
@@ -187,6 +191,7 @@
         if (!Array.isArray(div.finalPlacements)) div.finalPlacements = [];
         if (typeof div.topScorerEnabled !== "boolean") div.topScorerEnabled = false;
         if (typeof div.showTopScorerTable !== "boolean") div.showTopScorerTable = false;
+        if (typeof div.topScorerHiddenByEye !== "boolean") div.topScorerHiddenByEye = false;
         if (!Array.isArray(div.scorers)) div.scorers = [];
         div.matches = (div.matches || []).map(m => {
           const inferredStage = inferFinalStageFromMatch(dk, m);
@@ -290,8 +295,13 @@
         scorerCondHint: "เปิดเงื่อนไขแล้ว: กดที่ปุ่มชื่อทีมเพื่อเพิ่มเบอร์เสื้อและจำนวนประตูของทีมนั้น",
         addScorerTableBtn: "+ เพิ่มตารางคนยิงสูงสุด",
         removeScorerTableBtn: "ลบตารางคนยิงสูงสุด",
+        hideScorerEyeBtn: "ซ่อนดาวยิงสูงสุด",
+        showScorerEyeBtn: "แสดงดาวยิงสูงสุด",
+        showAllScorersBtn: "ดูทั้งหมด",
+        showTop3ScorersBtn: "แสดง 1-3",
+        hiddenByAdminNotice: "แอดมินซ่อนตารางคนยิงสูงสุดไว้ชั่วคราว",
         topScorerTitle: "ตารางคนยิงสูงสุด (Top Scorers)",
-        topScorerSub: "จัดอันดับผู้ยิงประตูสูงสุดแยกตามรุ่น",
+        topScorerSub: "แสดงสูงสุดอันดับที่ 1-3 (กด 'ดูทั้งหมด' เพื่อดูทุกรายการ)",
         jerseyCol: "เบอร์เสื้อ",
         goalsCol: "ประตู",
         jerseyPlaceholder: "เบอร์เสื้อ (เช่น 9, 10)",
@@ -401,8 +411,13 @@
         scorerCondHint: "Condition active: Click any team button to add jersey numbers & goals for that team",
         addScorerTableBtn: "+ Add Top Scorers Table",
         removeScorerTableBtn: "Remove Top Scorers Table",
+        hideScorerEyeBtn: "Hide Top Scorers",
+        showScorerEyeBtn: "Show Top Scorers",
+        showAllScorersBtn: "View All",
+        showTop3ScorersBtn: "Top 1-3 Only",
+        hiddenByAdminNotice: "Top scorers table is currently hidden by admin",
         topScorerTitle: "Top Scorers",
-        topScorerSub: "Goal-scoring leaders by division",
+        topScorerSub: "Showing top 1-3 by default (click 'View All' to expand)",
         jerseyCol: "Jersey #",
         goalsCol: "Goals",
         jerseyPlaceholder: "Jersey # (e.g. 9, 10)",
@@ -493,6 +508,7 @@
     let editingFinalPlacements = false;
     let editingFinalMatchTeams = {};
     let selectedScorerTeamByDiv = {};
+    let showAllScorersByDiv = {};
     let showScoringRulesPanel = false;
     let editingScoringRulesText = false;
     let hasUnsavedChanges = false;
@@ -1018,6 +1034,19 @@
       const div = currentEvent().divisions[divKey];
       div.showTopScorerTable = !div.showTopScorerTable;
       markAdminDraft();
+      render();
+    }
+
+    function toggleTopScorerEyeVisibility(divKey) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      div.topScorerHiddenByEye = !div.topScorerHiddenByEye;
+      markAdminDraft();
+      render();
+    }
+
+    function toggleShowAllScorers(divKey) {
+      showAllScorersByDiv[divKey] = !showAllScorersByDiv[divKey];
       render();
     }
 
@@ -1678,8 +1707,43 @@
       const div = currentEvent().divisions[divKey];
       const sorted = getSortedScorers(divKey);
       const isTableShown = Boolean(div.showTopScorerTable);
+      const isHiddenByEye = Boolean(div.topScorerHiddenByEye);
+      const showingAll = Boolean(showAllScorersByDiv[divKey]);
+      const visibleRows = showingAll ? sorted : sorted.slice(0, 3);
+      const hasMoreThanThree = sorted.length > 3;
 
       if (!isTableShown && !isAdmin) return "";
+      if (isTableShown && isHiddenByEye && !isAdmin) return "";
+
+      const eyeButtonHtml = isAdmin ? `
+        <button
+          type="button"
+          onclick="toggleTopScorerEyeVisibility('${divKey}')"
+          title="${isHiddenByEye ? t.showScorerEyeBtn : t.hideScorerEyeBtn}"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition no-print ${
+            isHiddenByEye
+              ? "bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300"
+          }"
+        >
+          <span>${isHiddenByEye ? "🙈" : "👁"}</span>
+          <span>${isHiddenByEye ? t.showScorerEyeBtn : t.hideScorerEyeBtn}</span>
+        </button>
+      ` : "";
+
+      const viewAllButtonHtml = (isTableShown && !isHiddenByEye && hasMoreThanThree) ? `
+        <button
+          type="button"
+          onclick="toggleShowAllScorers('${divKey}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition no-print ${
+            showingAll
+              ? "bg-slate-900 text-white"
+              : "bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200"
+          }"
+        >
+          ${showingAll ? t.showTop3ScorersBtn : `${t.showAllScorersBtn} (${sorted.length})`}
+        </button>
+      ` : "";
 
       return `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-standings-section">
@@ -1691,8 +1755,10 @@
               </div>
               <p class="text-xs text-slate-500 mt-0.5">${t.topScorerSub}</p>
             </div>
-            ${isAdmin ? `
-              <div class="flex flex-wrap items-center gap-2 no-print">
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              ${viewAllButtonHtml}
+              ${eyeButtonHtml}
+              ${isAdmin ? `
                 <button
                   type="button"
                   onclick="toggleTopScorerTableVisibility('${divKey}')"
@@ -1704,73 +1770,79 @@
                 >
                   ${isTableShown ? t.removeScorerTableBtn : t.addScorerTableBtn}
                 </button>
-              </div>
-            ` : ""}
+              ` : ""}
+            </div>
           </div>
 
-          ${isTableShown ? `
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-800 text-white text-xs">
-                    <th class="py-2.5 px-3 text-center w-16">${escapeAttr(div.headers?.[lang]?.rank || "#")}</th>
-                    <th class="py-2.5 px-3 text-center w-28">${t.jerseyCol}</th>
-                    <th class="py-2.5 px-3">${escapeAttr(div.headers?.[lang]?.team || t.finalTeamCol)}</th>
-                    <th class="py-2.5 px-3 text-center w-28">${t.goalsCol}</th>
-                    ${isAdmin ? `<th class="py-2.5 px-3 text-center w-24 no-print"></th>` : ""}
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${sorted.length > 0 ? sorted.map((sc, idx) => `
-                    <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
-                      <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
-                      <td class="py-2.5 px-3 text-center">
-                        ${isAdmin ? `
-                          <input
-                            type="text"
-                            value="${escapeAttr(sc.jersey)}"
-                            onchange="updateScorerEntry('${divKey}', '${sc.id}', 'jersey', this.value)"
-                            class="w-20 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
-                          />
-                        ` : `
-                          <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">#${escapeAttr(sc.jersey)}</span>
-                        `}
-                      </td>
-                      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(sc.team)}</td>
-                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
-                        ${isAdmin ? `
-                          <input
-                            type="number"
-                            min="0"
-                            value="${sc.goals}"
-                            onchange="updateScorerEntry('${divKey}', '${sc.id}', 'goals', this.value)"
-                            class="w-16 border border-slate-300 rounded-md px-2 py-0.5 text-center text-sm font-extrabold text-slate-900"
-                          />
-                        ` : `
-                          <span>${sc.goals}</span>
-                        `}
-                      </td>
-                      ${isAdmin ? `
-                        <td class="py-2.5 px-3 text-center no-print">
-                          <button
-                            type="button"
-                            onclick="deleteScorerEntry('${divKey}', '${sc.id}')"
-                            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
-                          >${t.deleteScorerBtn}</button>
+          ${isTableShown ? (
+            isHiddenByEye ? `
+              <div class="py-4 px-5 text-xs text-amber-800 bg-amber-50/70 font-semibold">
+                🙈 ${t.hiddenByAdminNotice}
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-800 text-white text-xs">
+                      <th class="py-2.5 px-3 text-center w-16">${escapeAttr(div.headers?.[lang]?.rank || "#")}</th>
+                      <th class="py-2.5 px-3 text-center w-28">${t.jerseyCol}</th>
+                      <th class="py-2.5 px-3">${escapeAttr(div.headers?.[lang]?.team || t.finalTeamCol)}</th>
+                      <th class="py-2.5 px-3 text-center w-28">${t.goalsCol}</th>
+                      ${isAdmin ? `<th class="py-2.5 px-3 text-center w-24 no-print"></th>` : ""}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${visibleRows.length > 0 ? visibleRows.map((sc, idx) => `
+                      <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
+                        <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-3 text-center">
+                          ${isAdmin ? `
+                            <input
+                              type="text"
+                              value="${escapeAttr(sc.jersey)}"
+                              onchange="updateScorerEntry('${divKey}', '${sc.id}', 'jersey', this.value)"
+                              class="w-20 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
+                            />
+                          ` : `
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">#${escapeAttr(sc.jersey)}</span>
+                          `}
                         </td>
-                      ` : ""}
-                    </tr>
-                  `).join("") : `
-                    <tr>
-                      <td colspan="${isAdmin ? 5 : 4}" class="py-5 px-4 text-center text-xs text-slate-400">
-                        ${t.noScorersYet}
-                      </td>
-                    </tr>
-                  `}
-                </tbody>
-              </table>
-            </div>
-          ` : ""}
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(sc.team)}</td>
+                        <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
+                          ${isAdmin ? `
+                            <input
+                              type="number"
+                              min="0"
+                              value="${sc.goals}"
+                              onchange="updateScorerEntry('${divKey}', '${sc.id}', 'goals', this.value)"
+                              class="w-16 border border-slate-300 rounded-md px-2 py-0.5 text-center text-sm font-extrabold text-slate-900"
+                            />
+                          ` : `
+                            <span>${sc.goals}</span>
+                          `}
+                        </td>
+                        ${isAdmin ? `
+                          <td class="py-2.5 px-3 text-center no-print">
+                            <button
+                              type="button"
+                              onclick="deleteScorerEntry('${divKey}', '${sc.id}')"
+                              class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+                            >${t.deleteScorerBtn}</button>
+                          </td>
+                        ` : ""}
+                      </tr>
+                    `).join("") : `
+                      <tr>
+                        <td colspan="${isAdmin ? 5 : 4}" class="py-5 px-4 text-center text-xs text-slate-400">
+                          ${t.noScorersYet}
+                        </td>
+                      </tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
+            `
+          ) : ""}
         </div>
       `;
     }
