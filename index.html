@@ -63,6 +63,9 @@
         teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
         manualPts: {},
         finalPlacements: [],
+        topScorerEnabled: false,
+        showTopScorerTable: false,
+        scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
@@ -83,6 +86,9 @@
         teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
         manualPts: {},
         finalPlacements: [],
+        topScorerEnabled: false,
+        showTopScorerTable: false,
+        scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
@@ -103,6 +109,9 @@
         teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
         manualPts: {},
         finalPlacements: [],
+        topScorerEnabled: false,
+        showTopScorerTable: false,
+        scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
@@ -123,6 +132,9 @@
         teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
         manualPts: {},
         finalPlacements: [],
+        topScorerEnabled: false,
+        showTopScorerTable: false,
+        scorers: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
@@ -173,6 +185,9 @@
       Object.entries(divs).forEach(([dk, div]) => {
         if (!div.manualPts || typeof div.manualPts !== "object") div.manualPts = {};
         if (!Array.isArray(div.finalPlacements)) div.finalPlacements = [];
+        if (typeof div.topScorerEnabled !== "boolean") div.topScorerEnabled = false;
+        if (typeof div.showTopScorerTable !== "boolean") div.showTopScorerTable = false;
+        if (!Array.isArray(div.scorers)) div.scorers = [];
         div.matches = (div.matches || []).map(m => {
           const inferredStage = inferFinalStageFromMatch(dk, m);
           const nextMatch = inferredStage ? { ...m, finalStage: inferredStage } : { ...m };
@@ -186,6 +201,7 @@
         if (opts.resetScores) {
           div.manualPts = {};
           div.finalPlacements = [];
+          div.scorers = [];
         }
       });
       return {
@@ -269,6 +285,20 @@
         editBtn: "แก้ไข",
         clearTeamBtn: "ลบชื่อ",
         closeEditBtn: "ปิดช่องแก้",
+        enableScorerCondBtn: "+ เพิ่มเงื่อนไขตารางคนยิงสูงสุด",
+        disableScorerCondBtn: "ลบเงื่อนไขตารางคนยิงสูงสุด",
+        scorerCondHint: "เปิดเงื่อนไขแล้ว: กดที่ปุ่มชื่อทีมเพื่อเพิ่มเบอร์เสื้อและจำนวนประตูของทีมนั้น",
+        addScorerTableBtn: "+ เพิ่มตารางคนยิงสูงสุด",
+        removeScorerTableBtn: "ลบตารางคนยิงสูงสุด",
+        topScorerTitle: "ตารางคนยิงสูงสุด (Top Scorers)",
+        topScorerSub: "จัดอันดับผู้ยิงประตูสูงสุดแยกตามรุ่น",
+        jerseyCol: "เบอร์เสื้อ",
+        goalsCol: "ประตู",
+        jerseyPlaceholder: "เบอร์เสื้อ (เช่น 9, 10)",
+        goalsPlaceholder: "ประตู",
+        addScorerBtn: "+ เพิ่มเบอร์เสื้อ",
+        deleteScorerBtn: "ลบ",
+        noScorersYet: "ยังไม่มีข้อมูลเบอร์เสื้อและประตูในรุ่นนี้",
         finalStandingsTitle: "สรุปอันดับรอบชิงชนะเลิศ (ที่ 1 - 2 - 3 - 4)",
         finalStandingsSub: "ตัดสินอัตโนมัติจากผลคู่ชิงที่ 1-2 และคู่ชิงที่ 3-4",
         editFinalTableBtn: "แก้ไขตารางรอบชิง",
@@ -366,6 +396,20 @@
         editBtn: "Edit",
         clearTeamBtn: "Clear",
         closeEditBtn: "Hide",
+        enableScorerCondBtn: "+ Add Top Scorer Condition",
+        disableScorerCondBtn: "Remove Top Scorer Condition",
+        scorerCondHint: "Condition active: Click any team button to add jersey numbers & goals for that team",
+        addScorerTableBtn: "+ Add Top Scorers Table",
+        removeScorerTableBtn: "Remove Top Scorers Table",
+        topScorerTitle: "Top Scorers",
+        topScorerSub: "Goal-scoring leaders by division",
+        jerseyCol: "Jersey #",
+        goalsCol: "Goals",
+        jerseyPlaceholder: "Jersey # (e.g. 9, 10)",
+        goalsPlaceholder: "Goals",
+        addScorerBtn: "+ Add Jersey #",
+        deleteScorerBtn: "Delete",
+        noScorersYet: "No jersey numbers and goals recorded for this division yet",
         finalStandingsTitle: "Final Placement Standings (1st - 2nd - 3rd - 4th)",
         finalStandingsSub: "Decided automatically from the 1st-2nd & 3rd-4th final matches",
         editFinalTableBtn: "Edit Final Table",
@@ -448,6 +492,7 @@
     let editingStandingsPts = false;
     let editingFinalPlacements = false;
     let editingFinalMatchTeams = {};
+    let selectedScorerTeamByDiv = {};
     let showScoringRulesPanel = false;
     let editingScoringRulesText = false;
     let hasUnsavedChanges = false;
@@ -939,12 +984,106 @@
         div.manualPts[trimmed] = div.manualPts[oldName];
         delete div.manualPts[oldName];
       }
+      if (Array.isArray(div.scorers)) {
+        div.scorers.forEach(sc => {
+          if (sc.team === oldName) sc.team = trimmed;
+        });
+      }
       div.matches.forEach(m => {
         if (m.home === oldName) m.home = trimmed;
         if (m.away === oldName) m.away = trimmed;
       });
+      if (selectedScorerTeamByDiv[divKey] === oldName) {
+        selectedScorerTeamByDiv[divKey] = trimmed;
+      }
       markAdminDraft();
       render();
+    }
+
+    function toggleTopScorerCondition(divKey) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      div.topScorerEnabled = !div.topScorerEnabled;
+      if (div.topScorerEnabled) {
+        div.showTopScorerTable = true;
+      } else {
+        selectedScorerTeamByDiv[divKey] = "";
+      }
+      markAdminDraft();
+      render();
+    }
+
+    function toggleTopScorerTableVisibility(divKey) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      div.showTopScorerTable = !div.showTopScorerTable;
+      markAdminDraft();
+      render();
+    }
+
+    function selectTeamForScorer(divKey, teamName) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!div.topScorerEnabled) return;
+      selectedScorerTeamByDiv[divKey] = selectedScorerTeamByDiv[divKey] === teamName ? "" : teamName;
+      render();
+    }
+
+    function addScorerEntry(divKey, teamName) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!Array.isArray(div.scorers)) div.scorers = [];
+      const jerseyInput = document.getElementById(`scorer_jersey_${divKey}`);
+      const goalsInput = document.getElementById(`scorer_goals_${divKey}`);
+      const jersey = String(jerseyInput ? jerseyInput.value : "").trim();
+      const goals = Math.max(0, parseInt(goalsInput ? goalsInput.value : "1", 10) || 0);
+      if (!jersey || !teamName) return;
+
+      div.scorers.push({
+        id: "sc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        team: teamName,
+        jersey,
+        goals
+      });
+      div.showTopScorerTable = true;
+      markAdminDraft();
+      render();
+    }
+
+    function updateScorerEntry(divKey, scorerId, field, rawVal) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!Array.isArray(div.scorers)) return;
+      const item = div.scorers.find(s => s.id === scorerId);
+      if (!item) return;
+      if (field === "jersey") {
+        item.jersey = String(rawVal || "").trim();
+      } else if (field === "goals") {
+        item.goals = Math.max(0, parseInt(rawVal || 0, 10) || 0);
+      }
+      markAdminDraft();
+      render();
+    }
+
+    function deleteScorerEntry(divKey, scorerId) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!Array.isArray(div.scorers)) return;
+      div.scorers = div.scorers.filter(s => s.id !== scorerId);
+      markAdminDraft();
+      render();
+    }
+
+    function getSortedScorers(divKey) {
+      const div = currentEvent().divisions[divKey];
+      const list = Array.isArray(div.scorers) ? div.scorers : [];
+      return list
+        .filter(s => String(s.jersey || "").trim().length > 0 && String(s.team || "").trim().length > 0)
+        .map(s => ({
+          ...s,
+          goals: Math.max(0, Number(s.goals) || 0)
+        }))
+        .sort((a, b) => b.goals - a.goals || String(a.team).localeCompare(String(b.team)) || String(a.jersey).localeCompare(String(b.jersey), undefined, { numeric: true }));
     }
 
     function isFinalDayPlacementMatch(divKey, match) {
@@ -1533,6 +1672,109 @@
       `;
     }
 
+    function renderTopScorersTableHtml(divKey) {
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const div = currentEvent().divisions[divKey];
+      const sorted = getSortedScorers(divKey);
+      const isTableShown = Boolean(div.showTopScorerTable);
+
+      if (!isTableShown && !isAdmin) return "";
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-standings-section">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span>⚽</span>
+                <h2 class="text-base md:text-lg font-extrabold text-slate-900">${t.topScorerTitle} • ${escapeAttr(div.tabName[lang])}</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${t.topScorerSub}</p>
+            </div>
+            ${isAdmin ? `
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onclick="toggleTopScorerTableVisibility('${divKey}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    isTableShown
+                      ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+                      : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                  }"
+                >
+                  ${isTableShown ? t.removeScorerTableBtn : t.addScorerTableBtn}
+                </button>
+              </div>
+            ` : ""}
+          </div>
+
+          ${isTableShown ? `
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-xs">
+                    <th class="py-2.5 px-3 text-center w-16">${escapeAttr(div.headers?.[lang]?.rank || "#")}</th>
+                    <th class="py-2.5 px-3 text-center w-28">${t.jerseyCol}</th>
+                    <th class="py-2.5 px-3">${escapeAttr(div.headers?.[lang]?.team || t.finalTeamCol)}</th>
+                    <th class="py-2.5 px-3 text-center w-28">${t.goalsCol}</th>
+                    ${isAdmin ? `<th class="py-2.5 px-3 text-center w-24 no-print"></th>` : ""}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${sorted.length > 0 ? sorted.map((sc, idx) => `
+                    <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
+                      <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+                      <td class="py-2.5 px-3 text-center">
+                        ${isAdmin ? `
+                          <input
+                            type="text"
+                            value="${escapeAttr(sc.jersey)}"
+                            onchange="updateScorerEntry('${divKey}', '${sc.id}', 'jersey', this.value)"
+                            class="w-20 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
+                          />
+                        ` : `
+                          <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">#${escapeAttr(sc.jersey)}</span>
+                        `}
+                      </td>
+                      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(sc.team)}</td>
+                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
+                        ${isAdmin ? `
+                          <input
+                            type="number"
+                            min="0"
+                            value="${sc.goals}"
+                            onchange="updateScorerEntry('${divKey}', '${sc.id}', 'goals', this.value)"
+                            class="w-16 border border-slate-300 rounded-md px-2 py-0.5 text-center text-sm font-extrabold text-slate-900"
+                          />
+                        ` : `
+                          <span>${sc.goals}</span>
+                        `}
+                      </td>
+                      ${isAdmin ? `
+                        <td class="py-2.5 px-3 text-center no-print">
+                          <button
+                            type="button"
+                            onclick="deleteScorerEntry('${divKey}', '${sc.id}')"
+                            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+                          >${t.deleteScorerBtn}</button>
+                        </td>
+                      ` : ""}
+                    </tr>
+                  `).join("") : `
+                    <tr>
+                      <td colspan="${isAdmin ? 5 : 4}" class="py-5 px-4 text-center text-xs text-slate-400">
+                        ${t.noScorersYet}
+                      </td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
     function renderDatePickerHtml(divKey, idx, currentVal) {
       const t = I18N[state.lang];
       const key = divKey + "_" + idx;
@@ -1991,6 +2233,7 @@
       const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
 
       const finalBoardHtml = !isScheduleTab ? renderFinalPlacementBoardHtml(activeDivKey) : "";
+      const topScorersHtml = !isScheduleTab ? renderTopScorersTableHtml(activeDivKey) : "";
 
       const standingsHtml = !isScheduleTab ? (() => {
         const rows = calcTable(activeDivKey);
@@ -2283,6 +2526,11 @@
         </div>
       ` : "";
 
+      const selectedTeamForScorer = activeDiv.topScorerEnabled ? (selectedScorerTeamByDiv[activeDivKey] || "") : "";
+      const selectedTeamScorers = selectedTeamForScorer
+        ? (activeDiv.scorers || []).filter(s => s.team === selectedTeamForScorer)
+        : [];
+
       const adminEditorBoxHtml = (isAdmin && !isScheduleTab) ? `
         <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 no-print space-y-4 text-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2335,17 +2583,31 @@
           <div class="pt-4 border-t border-slate-100">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h3 class="text-sm font-extrabold text-indigo-900">${t.teamSettings}</h3>
-              <button
-                type="button"
-                onclick="editingDivisionTeams=!editingDivisionTeams;render()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingDivisionTeams ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
-              >
-                <span>✏️</span>
-                <span>${editingDivisionTeams ? t.closeEditBtn : t.editBtn}</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="toggleTopScorerCondition('${activeDivKey}')"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    activeDiv.topScorerEnabled
+                      ? "bg-amber-400 hover:bg-amber-300 text-slate-950"
+                      : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                  }"
+                >
+                  <span>${activeDiv.topScorerEnabled ? t.disableScorerCondBtn : t.enableScorerCondBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="editingDivisionTeams=!editingDivisionTeams;render()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${editingDivisionTeams ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                >
+                  <span>✏️</span>
+                  <span>${editingDivisionTeams ? t.closeEditBtn : t.editBtn}</span>
+                </button>
+              </div>
             </div>
+
             ${editingDivisionTeams ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mb-3">
                 ${activeDiv.teams.map((tm, tIdx) => `
                   <div class="flex items-center gap-1.5">
                     <input
@@ -2365,12 +2627,103 @@
                 `).join("")}
               </div>
             ` : `
-              <div class="flex flex-wrap gap-1.5">
-                ${activeDiv.teams.map((tm, tIdx) => `
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${tIdx + 1}. ${escapeAttr(tm)}</span>
-                `).join("")}
+              <div class="flex flex-wrap gap-2">
+                ${activeDiv.teams.map((tm, tIdx) => {
+                  const teamCount = (activeDiv.scorers || []).filter(s => s.team === tm).length;
+                  if (activeDiv.topScorerEnabled) {
+                    const isSelected = selectedTeamForScorer === tm;
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectTeamForScorer('${activeDivKey}', '${escapeAttr(tm).replace(/'/g, "&#39;")}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 border ${
+                          isSelected
+                            ? "bg-amber-400 text-slate-950 border-amber-500 shadow-sm"
+                            : "bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-200"
+                        }"
+                      >
+                        <span>⚽ ${tIdx + 1}. ${escapeAttr(tm)}</span>
+                        ${teamCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-slate-900 text-white text-[10px]">${teamCount}</span>` : ""}
+                      </button>
+                    `;
+                  }
+                  return `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${tIdx + 1}. ${escapeAttr(tm)}</span>
+                  `;
+                }).join("")}
               </div>
             `}
+
+            ${activeDiv.topScorerEnabled ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                <div class="text-xs font-bold text-amber-950">${t.scorerCondHint}</div>
+                ${selectedTeamForScorer ? `
+                  <div class="bg-white rounded-xl border border-amber-300 p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-slate-900">⚽ ${escapeAttr(selectedTeamForScorer)} (${escapeAttr(activeDiv.tabName[lang])})</span>
+                      <button
+                        type="button"
+                        onclick="selectedScorerTeamByDiv['${activeDivKey}']='';render()"
+                        class="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                      >${t.closeModalBtn}</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input
+                        id="scorer_jersey_${activeDivKey}"
+                        type="text"
+                        placeholder="${t.jerseyPlaceholder}"
+                        class="w-36 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold"
+                      />
+                      <input
+                        id="scorer_goals_${activeDivKey}"
+                        type="number"
+                        min="0"
+                        value="1"
+                        placeholder="${t.goalsPlaceholder}"
+                        class="w-24 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                      />
+                      <button
+                        type="button"
+                        onclick="addScorerEntry('${activeDivKey}', '${escapeAttr(selectedTeamForScorer).replace(/'/g, "&#39;")}')"
+                        class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
+                      >
+                        ${t.addScorerBtn}
+                      </button>
+                    </div>
+                    ${selectedTeamScorers.length > 0 ? `
+                      <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                        ${selectedTeamScorers.map(sc => `
+                          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-lg text-xs">
+                            <div class="flex items-center gap-2">
+                              <span class="font-bold text-slate-500">${t.jerseyCol}:</span>
+                              <input
+                                type="text"
+                                value="${escapeAttr(sc.jersey)}"
+                                onchange="updateScorerEntry('${activeDivKey}', '${sc.id}', 'jersey', this.value)"
+                                class="w-16 border border-slate-300 bg-white rounded px-1.5 py-0.5 text-center font-extrabold"
+                              />
+                              <span class="font-bold text-slate-500 ml-2">${t.goalsCol}:</span>
+                              <input
+                                type="number"
+                                min="0"
+                                value="${sc.goals}"
+                                onchange="updateScorerEntry('${activeDivKey}', '${sc.id}', 'goals', this.value)"
+                                class="w-16 border border-slate-300 bg-white rounded px-1.5 py-0.5 text-center font-extrabold"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onclick="deleteScorerEntry('${activeDivKey}', '${sc.id}')"
+                              class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold"
+                            >${t.deleteScorerBtn}</button>
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
           </div>
         </div>
       ` : "";
@@ -2451,6 +2804,7 @@
         ${adminEditorBoxHtml}
         ${finalBoardHtml}
         ${standingsHtml}
+        ${topScorersHtml}
         ${fixturesHtml}
         ${dailyScheduleHtml}
 
