@@ -62,6 +62,7 @@
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Sea Eagles AUS", "Hawaii USA", "Hua Hin TH", "Chiang Mai TH", "Bangkok TH"],
         manualPts: {},
+        finalPlacements: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
@@ -81,6 +82,7 @@
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Georgia Hammers FC", "Mojos USA", "Calgary Rangers", "Chiang Mai TH", "Kanchanaburi"],
         manualPts: {},
+        finalPlacements: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
@@ -100,6 +102,7 @@
         venue: { th: "สนามเทศบาลหัวหิน", en: "Hua Hin Municipal Stadium" },
         teams: ["Barbarians UK", "Hawaii USA", "Kaset FC", "Mojos USA", "Kanchanaburi"],
         manualPts: {},
+        finalPlacements: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
@@ -119,6 +122,7 @@
         venue: { th: "สนามมังกี้ แอนด์ ฟิลด์", en: "Monkey & Field Football Club" },
         teams: ["Barbarians UK", "Hawaii USA", "Kanchanaburi", "Bangkok TH"],
         manualPts: {},
+        finalPlacements: [],
         matches: [
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true },
           { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
@@ -126,8 +130,8 @@
           { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true },
           { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false },
           { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false }
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false, finalStage: "final12" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false, finalStage: "final34" }
         ]
       }
     };
@@ -150,18 +154,38 @@
       ].join("\n")
     };
 
+    function inferFinalStageFromMatch(divKey, m) {
+      if (m && (m.finalStage === "final12" || m.finalStage === "final34")) {
+        return m.finalStage;
+      }
+      if (divKey !== "75" || !m) return null;
+      const isDay5 = Number(m.day) === 5 || String(m.date || "").includes("5 ธ.ค.") || String(m.date || "").toLowerCase().includes("dec 5");
+      if (!isDay5) return null;
+      const h = String(m.home || "").trim().toLowerCase();
+      const a = String(m.away || "").trim().toLowerCase();
+      if (h.includes("1st") || a.includes("2nd") || h.includes("ที่ 1") || a.includes("ที่ 2")) return "final12";
+      if (h.includes("3rd") || a.includes("4th") || h.includes("ที่ 3") || a.includes("ที่ 4")) return "final34";
+      return null;
+    }
+
     function createEventFromTemplate(opts = {}) {
       const divs = JSON.parse(JSON.stringify(opts.templateDivisions || BASE_DIVISIONS));
-      Object.values(divs).forEach(div => {
+      Object.entries(divs).forEach(([dk, div]) => {
         if (!div.manualPts || typeof div.manualPts !== "object") div.manualPts = {};
+        if (!Array.isArray(div.finalPlacements)) div.finalPlacements = [];
+        div.matches = (div.matches || []).map(m => {
+          const inferredStage = inferFinalStageFromMatch(dk, m);
+          const nextMatch = inferredStage ? { ...m, finalStage: inferredStage } : { ...m };
+          if (opts.resetScores) {
+            nextMatch.hScore = 0;
+            nextMatch.aScore = 0;
+            nextMatch.done = false;
+          }
+          return nextMatch;
+        });
         if (opts.resetScores) {
           div.manualPts = {};
-          div.matches = div.matches.map(m => ({
-            ...m,
-            hScore: 0,
-            aScore: 0,
-            done: false
-          }));
+          div.finalPlacements = [];
         }
       });
       return {
@@ -244,8 +268,23 @@
         cancelBtn: "ยกเลิก",
         editBtn: "แก้ไข",
         clearTeamBtn: "ลบชื่อ",
-        editFinalTeamsBtn: "แก้ชื่อทีมรอบชิง",
         closeEditBtn: "ปิดช่องแก้",
+        finalStandingsTitle: "สรุปอันดับรอบชิงชนะเลิศ (ที่ 1 - 2 - 3 - 4)",
+        finalStandingsSub: "ตัดสินอัตโนมัติจากผลคู่ชิงที่ 1-2 และคู่ชิงที่ 3-4",
+        editFinalTableBtn: "แก้ไขตารางรอบชิง",
+        addFinalRowBtn: "+ เพิ่มอันดับ",
+        resetFinalAutoBtn: "คำนวณจากคู่ชิงอัตโนมัติ",
+        finalRankCol: "อันดับ",
+        finalTeamCol: "ทีม",
+        finalNoteCol: "ผลการแข่งขันตัดสิน",
+        finalChampBadge: "ชนะเลิศ (ที่ 1)",
+        finalRunnerBadge: "รองชนะเลิศ (ที่ 2)",
+        finalThirdBadge: "อันดับ 3",
+        finalFourthBadge: "อันดับ 4",
+        finalCustomBadge: "กำหนดเอง",
+        finalDrawWarning: "ผลเสมอ (กรุณาระบุทีมชนะหรือแก้ชื่อในตาราง)",
+        finalPendingSlot: "รอผลคู่ชิง",
+        deleteRowBtn: "ลบ",
         resetFormulaBtn: "คืนค่าสูตรเริ่มต้น",
         editPointsBtn: "แก้คะแนนในตาราง",
         resetAutoPtsBtn: "คืนค่าคำนวณอัตโนมัติ",
@@ -326,8 +365,23 @@
         cancelBtn: "Cancel",
         editBtn: "Edit",
         clearTeamBtn: "Clear",
-        editFinalTeamsBtn: "Edit Final Teams",
         closeEditBtn: "Hide",
+        finalStandingsTitle: "Final Placement Standings (1st - 2nd - 3rd - 4th)",
+        finalStandingsSub: "Decided automatically from the 1st-2nd & 3rd-4th final matches",
+        editFinalTableBtn: "Edit Final Table",
+        addFinalRowBtn: "+ Add Rank",
+        resetFinalAutoBtn: "Auto-Sync from Finals",
+        finalRankCol: "Rank",
+        finalTeamCol: "Team",
+        finalNoteCol: "Deciding Result",
+        finalChampBadge: "1st Place (Champion)",
+        finalRunnerBadge: "2nd Place (Runner-up)",
+        finalThirdBadge: "3rd Place",
+        finalFourthBadge: "4th Place",
+        finalCustomBadge: "Manual Entry",
+        finalDrawWarning: "Draw score (edit table to assign winner)",
+        finalPendingSlot: "Awaiting final match result",
+        deleteRowBtn: "Delete",
         resetFormulaBtn: "Reset Default Formula",
         editPointsBtn: "Edit Table Points",
         resetAutoPtsBtn: "Reset Auto Points",
@@ -392,6 +446,7 @@
     let editingHeaderTitles = false;
     let editingDivisionTeams = false;
     let editingStandingsPts = false;
+    let editingFinalPlacements = false;
     let editingFinalMatchTeams = {};
     let showScoringRulesPanel = false;
     let editingScoringRulesText = false;
@@ -629,6 +684,7 @@
       editingHeaderTitles = false;
       editingDivisionTeams = false;
       editingStandingsPts = false;
+      editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
       showToast(I18N[state.lang].savedChangesToast);
@@ -655,6 +711,7 @@
       editingHeaderTitles = false;
       editingDivisionTeams = false;
       editingStandingsPts = false;
+      editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
       hasUnsavedChanges = false;
@@ -680,6 +737,7 @@
       editingHeaderTitles = false;
       editingDivisionTeams = false;
       editingStandingsPts = false;
+      editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
       hasUnsavedChanges = false;
@@ -705,6 +763,7 @@
         editingHeaderTitles = false;
         editingDivisionTeams = false;
         editingStandingsPts = false;
+        editingFinalPlacements = false;
         editingFinalMatchTeams = {};
         editingScoringRulesText = false;
         hasUnsavedChanges = false;
@@ -722,6 +781,7 @@
       editingHeaderTitles = false;
       editingDivisionTeams = false;
       editingStandingsPts = false;
+      editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
       showPrintMenu = false;
@@ -734,6 +794,7 @@
       editingHeaderTitles = false;
       editingDivisionTeams = false;
       editingStandingsPts = false;
+      editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
       showSchedulerModal = false;
@@ -887,12 +948,133 @@
     }
 
     function isFinalDayPlacementMatch(divKey, match) {
-      if (divKey !== "75" || !match) return false;
-      const isDay5 = Number(match.day) === 5 || String(match.date || "").includes("5 ธ.ค.") || String(match.date || "").toLowerCase().includes("dec 5");
-      const placementTokens = ["1st place", "2nd place", "3rd place", "4th place", "ที่ 1", "ที่ 2", "ที่ 3", "ที่ 4", ""];
-      const h = String(match.home || "").trim().toLowerCase();
-      const a = String(match.away || "").trim().toLowerCase();
-      return isDay5 && (placementTokens.includes(h) || placementTokens.includes(a));
+      return Boolean(inferFinalStageFromMatch(divKey, match));
+    }
+
+    function isPlaceholderTeamLabel(name) {
+      const s = String(name || "").trim().toLowerCase();
+      return !s || ["1st place", "2nd place", "3rd place", "4th place", "ที่ 1", "ที่ 2", "ที่ 3", "ที่ 4"].includes(s);
+    }
+
+    function getAutoFinalPlacements(divKey) {
+      const t = I18N[state.lang];
+      const div = currentEvent().divisions[divKey];
+      const matches = div?.matches || [];
+      const m12 = matches.find(m => inferFinalStageFromMatch(divKey, m) === "final12");
+      const m34 = matches.find(m => inferFinalStageFromMatch(divKey, m) === "final34");
+
+      const resolvePair = (match, winRank, loseRank, winBadge, loseBadge, defaultWinLabel, defaultLoseLabel) => {
+        if (!match) {
+          return [
+            { rank: winRank, team: defaultWinLabel, note: t.finalPendingSlot, status: "pending" },
+            { rank: loseRank, team: defaultLoseLabel, note: t.finalPendingSlot, status: "pending" }
+          ];
+        }
+        const hName = String(match.home || "").trim() || defaultWinLabel;
+        const aName = String(match.away || "").trim() || defaultLoseLabel;
+        const hs = Number(match.hScore) || 0;
+        const as = Number(match.aScore) || 0;
+
+        if (!match.done) {
+          return [
+            { rank: winRank, team: hName, note: t.finalPendingSlot, status: "pending" },
+            { rank: loseRank, team: aName, note: t.finalPendingSlot, status: "pending" }
+          ];
+        }
+        if (hs > as) {
+          return [
+            { rank: winRank, team: hName, note: `${winBadge} (${hName} ${hs}:${as} ${aName})`, status: "decided" },
+            { rank: loseRank, team: aName, note: `${loseBadge} (${hName} ${hs}:${as} ${aName})`, status: "decided" }
+          ];
+        }
+        if (as > hs) {
+          return [
+            { rank: winRank, team: aName, note: `${winBadge} (${aName} ${as}:${hs} ${hName})`, status: "decided" },
+            { rank: loseRank, team: hName, note: `${loseBadge} (${aName} ${as}:${hs} ${hName})`, status: "decided" }
+          ];
+        }
+        return [
+          { rank: winRank, team: hName, note: `${t.finalDrawWarning} (${hs}:${as})`, status: "draw" },
+          { rank: loseRank, team: aName, note: `${t.finalDrawWarning} (${hs}:${as})`, status: "draw" }
+        ];
+      };
+
+      const top2 = resolvePair(m12, 1, 2, t.finalChampBadge, t.finalRunnerBadge, "1st Place", "2nd Place");
+      const next2 = resolvePair(m34, 3, 4, t.finalThirdBadge, t.finalFourthBadge, "3rd Place", "4th Place");
+      return [...top2, ...next2];
+    }
+
+    function getEffectiveFinalPlacements(divKey) {
+      const div = currentEvent().divisions[divKey];
+      const hasCustomList = Array.isArray(div.finalPlacements) && div.finalPlacements.length > 0;
+      if (hasCustomList) {
+        return {
+          isCustom: true,
+          rows: div.finalPlacements
+        };
+      }
+      return {
+        isCustom: false,
+        rows: getAutoFinalPlacements(divKey)
+      };
+    }
+
+    function ensureCustomFinalPlacements(divKey) {
+      const div = currentEvent().divisions[divKey];
+      if (!Array.isArray(div.finalPlacements) || div.finalPlacements.length === 0) {
+        div.finalPlacements = getAutoFinalPlacements(divKey).map(r => ({
+          rank: r.rank,
+          team: r.team,
+          note: r.note,
+          status: r.status
+        }));
+      }
+      return div.finalPlacements;
+    }
+
+    function updateFinalPlacementRow(divKey, rowIdx, field, rawVal) {
+      if (!isAdmin) return;
+      const list = ensureCustomFinalPlacements(divKey);
+      if (!list[rowIdx]) return;
+      if (field === "rank") {
+        list[rowIdx].rank = Math.max(1, parseInt(rawVal || 1, 10) || 1);
+      } else {
+        list[rowIdx][field] = String(rawVal || "");
+        list[rowIdx].status = "custom";
+      }
+      markAdminDraft();
+      render();
+    }
+
+    function addFinalPlacementRow(divKey) {
+      if (!isAdmin) return;
+      const t = I18N[state.lang];
+      const list = ensureCustomFinalPlacements(divKey);
+      const nextRank = list.length > 0 ? Math.max(...list.map(r => Number(r.rank) || 0)) + 1 : 1;
+      list.push({
+        rank: nextRank,
+        team: "",
+        note: t.finalCustomBadge,
+        status: "custom"
+      });
+      markAdminDraft();
+      render();
+    }
+
+    function removeFinalPlacementRow(divKey, rowIdx) {
+      if (!isAdmin) return;
+      const list = ensureCustomFinalPlacements(divKey);
+      list.splice(rowIdx, 1);
+      markAdminDraft();
+      render();
+    }
+
+    function resetFinalPlacementsToAuto(divKey) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      div.finalPlacements = [];
+      markAdminDraft();
+      render();
     }
 
     function toggleFinalMatchEdit(divKey, idx) {
@@ -1081,6 +1263,7 @@
         };
       });
       div.matches.forEach(m => {
+        if (isFinalDayPlacementMatch(divKey, m)) return;
         if (!m.done || !rows[m.home] || !rows[m.away]) return;
         const hs = Number(m.hScore) || 0;
         const as = Number(m.aScore) || 0;
@@ -1155,6 +1338,7 @@
 
     function renderFinalTeamSlotHtml(divKey, idx, side, teamVal, isEditingThis) {
       const t = I18N[state.lang];
+      const div = currentEvent().divisions[divKey];
       const displayLabel = teamVal && String(teamVal).trim().length > 0
         ? escapeAttr(teamVal)
         : `<span class="italic text-slate-400 font-normal">-</span>`;
@@ -1163,21 +1347,188 @@
         return `<span class="font-bold text-slate-900">${displayLabel}</span>`;
       }
 
+      const listId = `team_opts_${divKey}_${idx}_${side}`;
       return `
         <div class="inline-flex items-center gap-1">
           <input
             type="text"
+            list="${listId}"
             value="${escapeAttr(teamVal || "")}"
             placeholder="${t.teamPlaceholder}"
             onchange="updateMatchTeamName('${divKey}', ${idx}, '${side}', this.value)"
             class="w-32 sm:w-36 border border-indigo-300 bg-white rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
           />
+          <datalist id="${listId}">
+            ${(div.teams || []).map(tm => `<option value="${escapeAttr(tm)}"></option>`).join("")}
+          </datalist>
           <button
             type="button"
             onclick="clearMatchTeamName('${divKey}', ${idx}, '${side}')"
             title="${t.clearTeamBtn}"
             class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold"
           >✕</button>
+        </div>
+      `;
+    }
+
+    function renderFinalPlacementBoardHtml(divKey) {
+      const ev = currentEvent();
+      const div = ev.divisions[divKey];
+      const hasFinals = (div.matches || []).some(m => isFinalDayPlacementMatch(divKey, m));
+      const hasSavedPlacements = Array.isArray(div.finalPlacements) && div.finalPlacements.length > 0;
+      if (!hasFinals && !hasSavedPlacements) return "";
+
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const { isCustom, rows } = getEffectiveFinalPlacements(divKey);
+      const isEditingBoard = isAdmin && editingFinalPlacements;
+
+      const rankBadgeStyle = (rankNum) => {
+        if (rankNum === 1) return "bg-amber-400 text-slate-950 ring-2 ring-amber-200";
+        if (rankNum === 2) return "bg-slate-300 text-slate-900";
+        if (rankNum === 3) return "bg-amber-700 text-white";
+        return "bg-slate-700 text-white";
+      };
+
+      const rankIcon = (rankNum) => {
+        if (rankNum === 1) return "🏆";
+        if (rankNum === 2) return "🥈";
+        if (rankNum === 3) return "🥉";
+        return "4";
+      };
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-300 overflow-hidden mb-6 print-standings-section">
+          <div class="px-5 py-4 bg-gradient-to-r from-amber-50 via-white to-slate-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🏆</span>
+                <h2 class="text-base md:text-lg font-extrabold text-slate-900">${t.finalStandingsTitle} • ${escapeAttr(div.tabName[lang])}</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${t.finalStandingsSub}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              ${isAdmin ? `
+                <button
+                  type="button"
+                  onclick="editingFinalPlacements=!editingFinalPlacements;render()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${isEditingBoard ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                >
+                  <span>✏️</span>
+                  <span>${isEditingBoard ? t.closeEditBtn : t.editFinalTableBtn}</span>
+                </button>
+                ${isEditingBoard ? `
+                  <button
+                    type="button"
+                    onclick="addFinalPlacementRow('${divKey}')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                  >
+                    ${t.addFinalRowBtn}
+                  </button>
+                ` : ""}
+                ${isCustom ? `
+                  <button
+                    type="button"
+                    onclick="resetFinalPlacementsToAuto('${divKey}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                  >
+                    ${t.resetFinalAutoBtn}
+                  </button>
+                ` : ""}
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-amber-300 text-xs">
+                  <th class="py-2.5 px-4 text-center w-24">${t.finalRankCol}</th>
+                  <th class="py-2.5 px-4">${t.finalTeamCol}</th>
+                  <th class="py-2.5 px-4">${t.finalNoteCol}</th>
+                  ${isEditingBoard ? `<th class="py-2.5 px-4 text-center w-20 no-print"></th>` : ""}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rows.map((r, rIdx) => {
+                  const rankNum = Number(r.rank) || (rIdx + 1);
+                  const rowBg = rankNum === 1 ? "bg-amber-50/70" : rankNum === 2 ? "bg-slate-50/70" : "hover:bg-slate-50";
+                  const isPlaceholder = isPlaceholderTeamLabel(r.team) && r.status === "pending";
+                  return `
+                    <tr class="${rowBg}">
+                      <td class="py-2.5 px-4 text-center">
+                        ${isEditingBoard ? `
+                          <input
+                            type="number"
+                            min="1"
+                            value="${rankNum}"
+                            onchange="updateFinalPlacementRow('${divKey}', ${rIdx}, 'rank', this.value)"
+                            class="w-14 border border-indigo-300 rounded-md px-2 py-1 text-center text-xs font-extrabold"
+                          />
+                        ` : `
+                          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${rankBadgeStyle(rankNum)}">
+                            ${rankIcon(rankNum)}
+                          </span>
+                        `}
+                      </td>
+                      <td class="py-2.5 px-4 font-extrabold text-slate-900">
+                        ${isEditingBoard ? `
+                          <input
+                            type="text"
+                            list="final_team_opts_${divKey}"
+                            value="${escapeAttr(r.team || "")}"
+                            placeholder="${t.teamPlaceholder}"
+                            onchange="updateFinalPlacementRow('${divKey}', ${rIdx}, 'team', this.value)"
+                            class="w-full max-w-xs border border-indigo-300 bg-white rounded-md px-2.5 py-1 text-xs font-bold text-slate-900"
+                          />
+                        ` : `
+                          <span class="${isPlaceholder ? 'text-slate-400 font-semibold italic' : 'text-slate-900'}">
+                            ${r.team && String(r.team).trim() ? escapeAttr(r.team) : "-"}
+                          </span>
+                        `}
+                      </td>
+                      <td class="py-2.5 px-4 text-xs">
+                        ${isEditingBoard ? `
+                          <input
+                            type="text"
+                            value="${escapeAttr(r.note || "")}"
+                            onchange="updateFinalPlacementRow('${divKey}', ${rIdx}, 'note', this.value)"
+                            class="w-full border border-slate-300 bg-white rounded-md px-2.5 py-1 text-xs text-slate-700"
+                          />
+                        ` : `
+                          <span class="inline-block px-2.5 py-0.5 rounded-full font-semibold ${
+                            r.status === "decided"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : r.status === "draw"
+                                ? "bg-rose-100 text-rose-700"
+                                : r.status === "custom"
+                                  ? "bg-indigo-100 text-indigo-800"
+                                  : "bg-slate-100 text-slate-500"
+                          }">
+                            ${escapeAttr(r.note || "")}
+                          </span>
+                        `}
+                      </td>
+                      ${isEditingBoard ? `
+                        <td class="py-2.5 px-4 text-center no-print">
+                          <button
+                            type="button"
+                            onclick="removeFinalPlacementRow('${divKey}', ${rIdx})"
+                            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+                          >${t.deleteRowBtn}</button>
+                        </td>
+                      ` : ""}
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+            ${isEditingBoard ? `
+              <datalist id="final_team_opts_${divKey}">
+                ${(div.teams || []).map(tm => `<option value="${escapeAttr(tm)}"></option>`).join("")}
+              </datalist>
+            ` : ""}
+          </div>
         </div>
       `;
     }
@@ -1639,6 +1990,8 @@
       const activeDiv = ev.divisions[activeDivKey];
       const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
 
+      const finalBoardHtml = !isScheduleTab ? renderFinalPlacementBoardHtml(activeDivKey) : "";
+
       const standingsHtml = !isScheduleTab ? (() => {
         const rows = calcTable(activeDivKey);
         const hasAnyManual = Object.keys(activeDiv.manualPts || {}).length > 0;
@@ -2096,6 +2449,7 @@
         </div>
 
         ${adminEditorBoxHtml}
+        ${finalBoardHtml}
         ${standingsHtml}
         ${fixturesHtml}
         ${dailyScheduleHtml}
