@@ -170,6 +170,10 @@
       ].join("\n")
     };
 
+    function formatJerseyNumber(val) {
+      return String(val || "").replace(/^#+/, "").trim();
+    }
+
     function inferFinalStageFromMatch(divKey, m) {
       if (m && (m.finalStage === "final12" || m.finalStage === "final34")) {
         return m.finalStage;
@@ -1064,7 +1068,7 @@
       if (!Array.isArray(div.scorers)) div.scorers = [];
       const jerseyInput = document.getElementById(`scorer_jersey_${divKey}`);
       const goalsInput = document.getElementById(`scorer_goals_${divKey}`);
-      const jersey = String(jerseyInput ? jerseyInput.value : "").trim();
+      const jersey = formatJerseyNumber(jerseyInput ? jerseyInput.value : "");
       const goals = Math.max(0, parseInt(goalsInput ? goalsInput.value : "1", 10) || 0);
       if (!jersey || !teamName) return;
 
@@ -1086,7 +1090,7 @@
       const item = div.scorers.find(s => s.id === scorerId);
       if (!item) return;
       if (field === "jersey") {
-        item.jersey = String(rawVal || "").trim();
+        item.jersey = formatJerseyNumber(rawVal);
       } else if (field === "goals") {
         item.goals = Math.max(0, parseInt(rawVal || 0, 10) || 0);
       }
@@ -1107,9 +1111,10 @@
       const div = currentEvent().divisions[divKey];
       const list = Array.isArray(div.scorers) ? div.scorers : [];
       return list
-        .filter(s => String(s.jersey || "").trim().length > 0 && String(s.team || "").trim().length > 0)
+        .filter(s => formatJerseyNumber(s.jersey).length > 0 && String(s.team || "").trim().length > 0)
         .map(s => ({
           ...s,
+          jersey: formatJerseyNumber(s.jersey),
           goals: Math.max(0, Number(s.goals) || 0)
         }))
         .sort((a, b) => b.goals - a.goals || String(a.team).localeCompare(String(b.team)) || String(a.jersey).localeCompare(String(b.jersey), undefined, { numeric: true }));
@@ -1799,12 +1804,12 @@
                           ${isAdmin ? `
                             <input
                               type="text"
-                              value="${escapeAttr(sc.jersey)}"
+                              value="${escapeAttr(formatJerseyNumber(sc.jersey))}"
                               onchange="updateScorerEntry('${divKey}', '${sc.id}', 'jersey', this.value)"
                               class="w-20 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
                             />
                           ` : `
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">#${escapeAttr(sc.jersey)}</span>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">${escapeAttr(formatJerseyNumber(sc.jersey))}</span>
                           `}
                         </td>
                         <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(sc.team)}</td>
@@ -2770,7 +2775,7 @@
                               <span class="font-bold text-slate-500">${t.jerseyCol}:</span>
                               <input
                                 type="text"
-                                value="${escapeAttr(sc.jersey)}"
+                                value="${escapeAttr(formatJerseyNumber(sc.jersey))}"
                                 onchange="updateScorerEntry('${activeDivKey}', '${sc.id}', 'jersey', this.value)"
                                 class="w-16 border border-slate-300 bg-white rounded px-1.5 py-0.5 text-center font-extrabold"
                               />
