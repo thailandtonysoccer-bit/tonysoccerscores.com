@@ -545,7 +545,7 @@
     let editingEventId = null;
     let showSchedulerModal = false;
     let showPrintMenu = false;
-    let logoModalTarget = null; // null | "portal" | "event"
+    let logoModalTarget = null;
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let toastTimer = null;
@@ -1689,7 +1689,7 @@
       `;
     }
 
-    function renderFinalTeamSlotHtml(divKey, idx, side, teamVal, isEditingThis) {
+    function renderFinalTeamSlotHtml(divKey, idx, side, teamVal, isEditingThis, alignClass = "") {
       const t = I18N[state.lang];
       const div = currentEvent().divisions[divKey];
       const displayLabel = teamVal && String(teamVal).trim().length > 0
@@ -1697,7 +1697,7 @@
         : `<span class="italic text-slate-400 font-normal">-</span>`;
 
       if (!isAdmin || !isEditingThis) {
-        return `<span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${displayLabel}</span>`;
+        return `<span class="font-bold text-slate-900 text-sm leading-snug ${alignClass}">${displayLabel}</span>`;
       }
 
       const listId = `team_opts_${divKey}_${idx}_${side}`;
@@ -1709,7 +1709,7 @@
             value="${escapeAttr(teamVal || "")}"
             placeholder="${t.teamPlaceholder}"
             onchange="updateMatchTeamName('${divKey}', ${idx}, '${side}', this.value)"
-            class="w-36 sm:w-44 border border-indigo-300 bg-white rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
+            class="w-32 sm:w-36 border border-indigo-300 bg-white rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
           />
           <datalist id="${listId}">
             ${(div.teams || []).map(tm => `<option value="${escapeAttr(tm)}"></option>`).join("")}
@@ -2634,66 +2634,110 @@
               const homeWin = m.done && Number(m.hScore) > Number(m.aScore);
               const awayWin = m.done && Number(m.aScore) > Number(m.hScore);
               return `
-                <div class="px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 transition">
-                  <!-- แถวบน: วัน เวลา และป้ายสถานะ -->
-                  <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span class="font-extrabold text-slate-800">${escapeAttr(m.date)}</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="font-semibold text-slate-500">${escapeAttr(m.time)}</span>
+                <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/80 transition">
+                  <!-- มือถือ (< 640px): กล่องเรียงแนวตั้งอ่านง่าย -->
+                  <div class="sm:hidden">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="font-extrabold text-slate-800">${escapeAttr(m.date)}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-semibold text-slate-500">${escapeAttr(m.time)}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        ${(isAdmin && isFinalSlot) ? `
+                          <button
+                            type="button"
+                            onclick="toggleFinalMatchEdit('${activeDivKey}', ${idx})"
+                            class="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${isEditingFinal ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 border border-indigo-200'}"
+                          >
+                            <span>✏️</span>
+                            <span>${isEditingFinal ? t.closeEditBtn : t.editBtn}</span>
+                          </button>
+                        ` : ""}
+                        ${isAdmin ? `
+                          <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${m.done ? "text-emerald-700" : "text-slate-400"}">
+                            <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${activeDivKey}', ${idx}, 'done', this.checked)" />
+                            <span>${m.done ? t.done : t.pending}</span>
+                          </label>
+                        ` : `
+                          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                            ${m.done ? t.done : t.pending}
+                          </span>
+                        `}
+                      </div>
                     </div>
-                    <div class="flex items-center gap-2">
+
+                    <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                          <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.homeBadge}</span>
+                          <div class="min-w-0 flex-1">
+                            ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal)}
+                          </div>
+                        </div>
+                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                          ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
+                        </div>
+                      </div>
+
+                      <div class="border-t border-slate-200/60"></div>
+
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                          <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.awayBadge}</span>
+                          <div class="min-w-0 flex-1">
+                            ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal)}
+                          </div>
+                        </div>
+                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                          ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- คอมพิวเตอร์ (>= 640px): แบบเก่าบรรทัดเดียวยาวๆ -->
+                  <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500 min-w-[155px]">
+                      <div class="font-bold text-slate-700">${escapeAttr(m.date)}</div>
+                      <div>${escapeAttr(m.time)}</div>
+                    </div>
+                    <div class="flex-1 min-w-[260px] flex flex-wrap items-center justify-center gap-3 text-sm">
+                      <div class="flex items-center justify-end gap-1.5 flex-1 min-w-[120px]">
+                        ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal, "text-right whitespace-nowrap")}
+                      </div>
+                      <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
+                        ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
+                        <span class="text-slate-400 font-bold">:</span>
+                        ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
+                      </div>
+                      <div class="flex items-center justify-start gap-1.5 flex-1 min-w-[120px]">
+                        ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal, "text-left whitespace-nowrap")}
+                      </div>
                       ${(isAdmin && isFinalSlot) ? `
                         <button
                           type="button"
                           onclick="toggleFinalMatchEdit('${activeDivKey}', ${idx})"
-                          class="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition ${isEditingFinal ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                          class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${isEditingFinal ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
                         >
                           <span>✏️</span>
                           <span>${isEditingFinal ? t.closeEditBtn : t.editBtn}</span>
                         </button>
                       ` : ""}
+                    </div>
+                    <div class="min-w-[95px] text-right">
                       ${isAdmin ? `
                         <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${m.done ? "text-emerald-700" : "text-slate-400"}">
                           <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${activeDivKey}', ${idx}, 'done', this.checked)" />
                           <span>${m.done ? t.done : t.pending}</span>
                         </label>
                       ` : `
-                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
                           ${m.done ? t.done : t.pending}
                         </span>
                       `}
-                    </div>
-                  </div>
-
-                  <!-- แถวล่าง: กล่องทีมเหย้า-เยือนเรียงแนวตั้งอ่านง่าย คู่กับสกอร์ด้านขวา -->
-                  <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2.5 space-y-2">
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
-                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.homeBadge}</span>
-                        <div class="min-w-0 flex-1">
-                          ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal)}
-                        </div>
-                      </div>
-                      <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5 shadow-2xs">
-                        ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
-                      </div>
-                    </div>
-
-                    <div class="border-t border-slate-200/60"></div>
-
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
-                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.awayBadge}</span>
-                        <div class="min-w-0 flex-1">
-                          ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal)}
-                        </div>
-                      </div>
-                      <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5 shadow-2xs">
-                        ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -2721,53 +2765,90 @@
                 const homeWin = item.done && Number(item.hScore) > Number(item.aScore);
                 const awayWin = item.done && Number(item.aScore) > Number(item.hScore);
                 return `
-                  <div class="px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 transition">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                      <div class="text-xs flex flex-wrap items-center gap-1.5">
-                        <span class="font-extrabold text-slate-800">${escapeAttr(item.date)}</span>
-                        <span class="text-slate-300">•</span>
-                        <span class="font-semibold text-slate-500">${escapeAttr(item.time)}</span>
+                  <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/80 transition">
+                    <!-- มือถือ (< 640px): กล่องเรียงแนวตั้งอ่านง่าย -->
+                    <div class="sm:hidden">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="text-xs flex flex-wrap items-center gap-1.5">
+                          <span class="font-extrabold text-slate-800">${escapeAttr(item.date)}</span>
+                          <span class="text-slate-300">•</span>
+                          <span class="font-semibold text-slate-500">${escapeAttr(item.time)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${escapeAttr(item.divLabel)}</span>
+                          ${isAdmin ? `
+                            <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${item.done ? "text-emerald-700" : "text-slate-400"}">
+                              <input type="checkbox" ${item.done ? "checked" : ""} onchange="updateMatch('${item.divKey}', ${item.matchIdx}, 'done', this.checked)" />
+                              <span>${item.done ? t.done : t.pending}</span>
+                            </label>
+                          ` : `
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${item.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                              ${item.done ? t.done : t.pending}
+                            </span>
+                          `}
+                        </div>
                       </div>
-                      <div class="flex items-center gap-2">
-                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeAttr(item.divLabel)}</span>
+
+                      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                            <span class="font-bold text-slate-900 text-sm leading-snug break-words">${escapeAttr(item.home)}</span>
+                          </div>
+                          <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                            ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "hScore", item.hScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.hScore : "-"}</span>`}
+                          </div>
+                        </div>
+
+                        <div class="border-t border-slate-200/60"></div>
+
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                            <span class="font-bold text-slate-900 text-sm leading-snug break-words">${escapeAttr(item.away)}</span>
+                          </div>
+                          <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                            ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "aScore", item.aScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.aScore : "-"}</span>`}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-1">📍 ${escapeAttr(item.venue)}</div>
+                    </div>
+
+                    <!-- คอมพิวเตอร์ (>= 640px): แบบเก่าบรรทัดเดียวยาวๆ -->
+                    <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
+                      <div class="text-xs min-w-[165px]">
+                        <div class="font-bold text-slate-800">${escapeAttr(item.date)}</div>
+                        <div class="text-slate-500">${escapeAttr(item.time)}</div>
+                      </div>
+                      <div class="flex-1 min-w-[260px] flex items-center justify-center gap-3 text-sm">
+                        <span class="font-bold text-slate-900 text-right flex-1 whitespace-nowrap">${escapeAttr(item.home)}</span>
+                        ${isAdmin ? `
+                          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
+                            ${renderScoreControl(item.divKey, item.matchIdx, "hScore", item.hScore)}
+                            <span class="text-slate-400 font-bold">:</span>
+                            ${renderScoreControl(item.divKey, item.matchIdx, "aScore", item.aScore)}
+                          </div>
+                        ` : `
+                          <span class="px-2.5 py-0.5 rounded bg-slate-100 font-extrabold text-slate-800 shrink-0">
+                            ${item.done ? `${item.hScore} : ${item.aScore}` : "vs"}
+                          </span>
+                        `}
+                        <span class="font-bold text-slate-900 text-left flex-1 whitespace-nowrap">${escapeAttr(item.away)}</span>
+                      </div>
+                      <div class="flex items-center justify-end gap-2.5 min-w-[145px]">
                         ${isAdmin ? `
                           <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${item.done ? "text-emerald-700" : "text-slate-400"}">
                             <input type="checkbox" ${item.done ? "checked" : ""} onchange="updateMatch('${item.divKey}', ${item.matchIdx}, 'done', this.checked)" />
                             <span>${item.done ? t.done : t.pending}</span>
                           </label>
-                        ` : `
-                          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${item.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
-                            ${item.done ? t.done : t.pending}
-                          </span>
-                        `}
-                      </div>
-                    </div>
-
-                    <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2.5 space-y-2">
-                      <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                          <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
-                          <span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${escapeAttr(item.home)}</span>
-                        </div>
-                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
-                          ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "hScore", item.hScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.hScore : "-"}</span>`}
-                        </div>
-                      </div>
-
-                      <div class="border-t border-slate-200/60"></div>
-
-                      <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                          <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
-                          <span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${escapeAttr(item.away)}</span>
-                        </div>
-                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
-                          ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "aScore", item.aScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.aScore : "-"}</span>`}
+                        ` : ""}
+                        <div class="text-right">
+                          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeAttr(item.divLabel)}</span>
+                          <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(item.venue)}</div>
                         </div>
                       </div>
                     </div>
-
-                    <div class="text-[11px] text-slate-400 mt-1.5">📍 ${escapeAttr(item.venue)}</div>
                   </div>
                 `;
               }).join("")}
