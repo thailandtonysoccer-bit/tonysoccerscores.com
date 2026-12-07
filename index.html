@@ -278,6 +278,7 @@
       return {
         id: opts.id || ("evt_" + Date.now()),
         logoUrl: opts.logoUrl || "",
+        videoUrl: opts.videoUrl || "",
         title: {
           th: opts.titleTh || "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
           en: opts.titleEn || "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT"
@@ -326,6 +327,7 @@
         createEventFromTemplate({
           id: "huahin_2026",
           logoUrl: "",
+          videoUrl: "",
           titleTh: "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
           titleEn: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT",
           year: "2026",
@@ -343,6 +345,7 @@
         enterEvent: "เข้าดูตารางคะแนน & โปรแกรมแข่ง →",
         openPhotos: "เปิดดูภาพการแข่งขัน (Google Drive)",
         noPhotos: "ยังไม่ได้แนบลิงก์รูปภาพ",
+        videoUrlLabel: "ลิงก์วิดีโอ YouTube ของปีนี้ (เล่นในหน้าแรก)",
         createEventBtn: "+ สร้างรายการ / ปีแข่งขันใหม่",
         createEventTitle: "สร้างรายการแข่งขันและปีใหม่ (เฉพาะแอดมิน)",
         eventNameThLabel: "ชื่อรายการแข่งขัน (ภาษาไทย)",
@@ -381,7 +384,7 @@
         promoAutoPopupLabel: "เด้งป๊อปอัพอัตโนมัติเมื่อเปิดหน้าแรก",
         promoYoutubeUrlLabel: "วางลิงก์ YouTube (เช่น https://youtu.be/... หรือ https://www.youtube.com/watch?v=...)",
         promoTitleThLabel: "หัวข้อป๊อปอัพ (ไทย)",
-        promoTitleEnLabel: "หัวข้อป๊อัพ (อังกฤษ)",
+        promoTitleEnLabel: "หัวข้อป๊อปอัพ (อังกฤษ)",
         promoDescThLabel: "คำอธิบายสั้นๆ (ไทย)",
         promoDescEnLabel: "คำอธิบายสั้นๆ (อังกฤษ)",
         promoInvalidUrl: "กรุณาวางลิงก์ YouTube ที่ถูกต้องเพื่อให้แสดงวิดีโอ",
@@ -501,6 +504,7 @@
         enterEvent: "Open Standings & Schedule →",
         openPhotos: "View Event Photos (Google Drive)",
         noPhotos: "No photo gallery link attached",
+        videoUrlLabel: "This Season YouTube Video Link (Plays on Home)",
         createEventBtn: "+ Create Tournament / Year",
         createEventTitle: "Create New Tournament & Year (Admin Only)",
         eventNameThLabel: "Tournament Name (Thai)",
@@ -1016,6 +1020,7 @@
             ...createEventFromTemplate({
               id: ev.id,
               logoUrl: ev.logoUrl || "",
+              videoUrl: ev.videoUrl || "",
               titleTh: ev.title?.th,
               titleEn: ev.title?.en,
               year: ev.year,
@@ -1434,6 +1439,7 @@
       const subtitleTh = document.getElementById("new_sub_th").value.trim();
       const subtitleEn = document.getElementById("new_sub_en").value.trim() || subtitleTh;
       const driveUrl = document.getElementById("new_drive_url").value.trim();
+      const videoUrl = document.getElementById("new_video_url").value.trim();
       const logoUrl = document.getElementById("new_logo_url").value.trim();
       const sourceId = document.getElementById("new_copy_from").value;
 
@@ -1443,6 +1449,7 @@
       const newEv = createEventFromTemplate({
         id: "evt_" + Date.now(),
         logoUrl: logoUrl || (sourceEv ? sourceEv.logoUrl : ""),
+        videoUrl,
         titleTh: titleTh || titleEn,
         titleEn: titleEn || titleTh,
         year,
@@ -1480,6 +1487,7 @@
       ev.subtitle.th = document.getElementById("edit_sub_th_" + eventId).value.trim();
       ev.subtitle.en = document.getElementById("edit_sub_en_" + eventId).value.trim();
       ev.driveUrl = document.getElementById("edit_drive_" + eventId).value.trim();
+      ev.videoUrl = document.getElementById("edit_video_" + eventId).value.trim();
       ev.logoUrl = document.getElementById("edit_logo_" + eventId).value.trim();
       ev.driveLabel.th = document.getElementById("edit_drive_lbl_th_" + eventId).value.trim() || ev.driveLabel.th;
       ev.driveLabel.en = document.getElementById("edit_drive_lbl_en_" + eventId).value.trim() || ev.driveLabel.en;
@@ -3120,6 +3128,10 @@
               <input id="new_drive_url" type="url" placeholder="https://drive.google.com/drive/folders/..." class="w-full border rounded-lg px-3 py-2" />
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.videoUrlLabel}</label>
+              <input id="new_video_url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">${t.logoUrlLabel}</label>
               <input id="new_logo_url" type="text" placeholder="https://..." class="w-full border rounded-lg px-3 py-2" />
             </div>
@@ -3135,10 +3147,12 @@
         const isEditing = isAdmin && editingEventId === ev.id;
         const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
         const hasEvLogo = ev.logoUrl && ev.logoUrl.trim().length > 0;
+        const ytVidId = extractYoutubeId(ev.videoUrl);
+        const hasEventVideo = Boolean(ytVidId);
 
         if (isEditing) {
           return `
-            <div class="bg-white rounded-2xl shadow-md border-2 border-indigo-500 p-5">
+            <div class="bg-white rounded-2xl shadow-md border-2 border-indigo-500 p-5 ${hasEventVideo ? "md:col-span-2" : ""}">
               <form onsubmit="saveEditedEvent(event, '${ev.id}')" class="space-y-3 text-sm">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
@@ -3157,9 +3171,13 @@
                     <label class="block text-xs font-semibold text-slate-600 mb-1">${t.logoUrlLabel}</label>
                     <input id="edit_logo_${ev.id}" type="text" value="${escapeAttr(ev.logoUrl || "")}" placeholder="https://..." class="w-full border rounded-lg px-3 py-1.5" />
                   </div>
-                  <div class="md:col-span-2">
+                  <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveUrlLabel}</label>
                     <input id="edit_drive_${ev.id}" type="url" value="${escapeAttr(ev.driveUrl)}" placeholder="https://drive.google.com/..." class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.videoUrlLabel}</label>
+                    <input id="edit_video_${ev.id}" type="url" value="${escapeAttr(ev.videoUrl || "")}" placeholder="https://www.youtube.com/watch?v=..." class="w-full border rounded-lg px-3 py-1.5" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubThLabel}</label>
@@ -3187,28 +3205,48 @@
           `;
         }
 
+        const embedSrc = hasEventVideo
+          ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytVidId)}?autoplay=1&mute=1&rel=0&modestbranding=1`
+          : "";
+
         return `
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2">
-                  ${hasEvLogo ? `<img src="${escapeAttr(ev.logoUrl)}" alt="Logo" class="h-11 w-11 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1 shrink-0" />` : ""}
-                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                    ${escapeAttr(ev.year)}
-                  </span>
-                </div>
-                ${isAdmin ? `
-                  <div class="flex items-center gap-2 no-print">
-                    <button type="button" onclick="editingEventId='${ev.id}';render()" class="text-xs font-semibold text-indigo-600 hover:underline">${t.editEventCard}</button>
-                    <button type="button" onclick="deleteEvent('${ev.id}')" class="text-xs font-semibold text-rose-600 hover:underline">${t.deleteEventBtn}</button>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition ${hasEventVideo ? "md:col-span-2" : ""}">
+            <div class="${hasEventVideo ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-center" : ""}">
+              <div class="${hasEventVideo ? "lg:col-span-5" : ""}">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-2">
+                    ${hasEvLogo ? `<img src="${escapeAttr(ev.logoUrl)}" alt="Logo" class="h-11 w-11 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1 shrink-0" />` : ""}
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                      ${escapeAttr(ev.year)}
+                    </span>
                   </div>
-                ` : ""}
+                  ${isAdmin ? `
+                    <div class="flex items-center gap-2 no-print">
+                      <button type="button" onclick="editingEventId='${ev.id}';render()" class="text-xs font-semibold text-indigo-600 hover:underline">${t.editEventCard}</button>
+                      <button type="button" onclick="deleteEvent('${ev.id}')" class="text-xs font-semibold text-rose-600 hover:underline">${t.deleteEventBtn}</button>
+                    </div>
+                  ` : ""}
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeAttr(ev.title[lang])}</h2>
+                <p class="text-xs text-slate-500 mt-1">${escapeAttr(ev.subtitle[lang])}</p>
               </div>
-              <h2 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeAttr(ev.title[lang])}</h2>
-              <p class="text-xs text-slate-500 mt-1">${escapeAttr(ev.subtitle[lang])}</p>
+
+              ${hasEventVideo ? `
+                <div class="lg:col-span-7">
+                  <div class="w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200 shadow-xs">
+                    <iframe
+                      src="${embedSrc}"
+                      title="${escapeAttr(ev.title[lang])}"
+                      class="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+              ` : ""}
             </div>
 
-            <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="space-y-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onclick="openEvent('${ev.id}')"
