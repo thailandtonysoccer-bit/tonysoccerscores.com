@@ -399,6 +399,9 @@
         editBtn: "แก้ไข",
         clearTeamBtn: "ลบชื่อ",
         closeEditBtn: "ปิดช่องแก้",
+        addTeamBtn: "+ เพิ่มทีม",
+        newTeamPlaceholder: "พิมพ์ชื่อทีมใหม่...",
+        duplicateTeamToast: "มีชื่อทีมนี้อยู่ในรุ่นนี้แล้วครับ",
         enableScorerCondBtn: "+ เพิ่มเงื่อนไขตารางคนยิงสูงสุด",
         disableScorerCondBtn: "ลบเงื่อนไขตารางคนยิงสูงสุด",
         scorerCondHint: "เปิดเงื่อนไขแล้ว: กดที่ปุ่มชื่อทีมเพื่อกรอกเพิ่ม/ลบรายชื่อนักเตะ เบอร์เสื้อ และจำนวนประตูของทีมนั้น (เรียงเบอร์น้อยไปมาก)",
@@ -558,6 +561,9 @@
         editBtn: "Edit",
         clearTeamBtn: "Clear",
         closeEditBtn: "Hide",
+        addTeamBtn: "+ Add Team",
+        newTeamPlaceholder: "Enter new team name...",
+        duplicateTeamToast: "This team already exists in this division",
         enableScorerCondBtn: "+ Add Top Scorer Condition",
         disableScorerCondBtn: "Remove Top Scorer Condition",
         scorerCondHint: "Condition active: Click any team button to add/remove players, jersey numbers & goals (sorted low to high jersey #)",
@@ -1554,6 +1560,22 @@
       if (!isAdmin) return;
       const ev = currentEvent();
       ev.divisions[divKey][field][state.lang] = val;
+      markAdminDraft();
+      render();
+    }
+
+    function addTeamToDivision(divKey, rawName) {
+      if (!isAdmin) return;
+      const div = currentEvent().divisions[divKey];
+      if (!div) return;
+      if (!Array.isArray(div.teams)) div.teams = [];
+      const trimmed = String(rawName || "").trim();
+      if (!trimmed) return;
+      if (div.teams.some(existing => existing.toLowerCase() === trimmed.toLowerCase())) {
+        showToast(I18N[state.lang].duplicateTeamToast);
+        return;
+      }
+      div.teams.push(trimmed);
       markAdminDraft();
       render();
     }
@@ -3910,6 +3932,22 @@
                     >✕</button>
                   </div>
                 `).join("")}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <input
+                  id="new_team_input_${activeDivKey}"
+                  type="text"
+                  placeholder="${t.newTeamPlaceholder}"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();addTeamToDivision('${activeDivKey}',this.value)}"
+                  class="flex-1 min-w-[180px] max-w-xs border border-emerald-300 bg-emerald-50/30 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900"
+                />
+                <button
+                  type="button"
+                  onclick="addTeamToDivision('${activeDivKey}', document.getElementById('new_team_input_${activeDivKey}').value)"
+                  class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-2xs"
+                >
+                  ${t.addTeamBtn}
+                </button>
               </div>
             ` : `
               <div class="flex flex-wrap gap-2">
