@@ -25,6 +25,7 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
   <div id="app" class="max-w-7xl mx-auto p-3 sm:p-4 md:p-6"></div>
+  <div id="promoModalRoot" class="no-print"></div>
   <div id="logoModalRoot" class="no-print"></div>
   <div id="scheduleModalRoot" class="no-print"></div>
   <div id="adminFabRoot" class="no-print"></div>
@@ -33,6 +34,7 @@
   <script>
     const STORAGE_KEY = "tony_soccer_portal_v3";
     const ADMIN_PIN = "0150";
+    const MAX_PREVIEW_SLIDES = 10;
 
     const DATE_PRESETS = [
       { day: 0, label: "30 พ.ย. / Nov 30" },
@@ -171,6 +173,37 @@
       ].join("\n")
     };
 
+    const DEFAULT_PREVIEW_SLIDES = [
+      {
+        id: "slide_1",
+        imageUrl: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80",
+        captionTh: "บรรยากาศการแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
+        captionEn: "Hua Hin Thailand International Senior Soccer Tournament Highlights"
+      },
+      {
+        id: "slide_2",
+        imageUrl: "https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=1200&q=80",
+        captionTh: "รวมทีมอาวุโสจากนานาชาติ รุ่น 60, 65, 70 และ 75 ปี",
+        captionEn: "International Senior Squads Competing Across 60+, 65+, 70+ & 75+"
+      },
+      {
+        id: "slide_3",
+        imageUrl: "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1200&q=80",
+        captionTh: "อัปเดตผลคะแนนสด ตารางคะแนน และโปรแกรมแข่งขันรายวันแบบเรียลไทม์",
+        captionEn: "Live Match Results, Standings & Daily Schedule Updates"
+      }
+    ];
+
+    const DEFAULT_PROMO_VIDEO = {
+      enabled: false,
+      autoPopup: true,
+      youtubeUrl: "",
+      titleTh: "วิดีโอโปรโมตการแข่งขันปีหน้า (Next Year Promo)",
+      titleEn: "Next Season Tournament Promo Video",
+      descTh: "รับชมทีเซอร์และบรรยากาศความมันส์ เตรียมพบกันในฤดูกาลหน้า!",
+      descEn: "Watch our official teaser and highlights for the upcoming tournament season!"
+    };
+
     function formatJerseyNumber(val) {
       return String(val || "").replace(/^#+/, "").trim();
     }
@@ -187,6 +220,20 @@
         return aStr.localeCompare(bStr, undefined, { numeric: true });
       }
       return aStr.localeCompare(bStr, undefined, { numeric: true });
+    }
+
+    function extractYoutubeId(rawUrl) {
+      const url = String(rawUrl || "").trim();
+      if (!url) return "";
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+        /^([a-zA-Z0-9_-]{11})$/
+      ];
+      for (const re of patterns) {
+        const m = url.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return "";
     }
 
     function inferFinalStageFromMatch(divKey, m) {
@@ -265,6 +312,8 @@
       activeEventId: "huahin_2026",
       activeTab: "60",
       portalLogoUrl: "",
+      previewSlides: JSON.parse(JSON.stringify(DEFAULT_PREVIEW_SLIDES)),
+      promoVideo: { ...DEFAULT_PROMO_VIDEO },
       portalTitle: {
         th: "ศูนย์รวมผลการแข่งขันและตารางคะแนนฟุตบอลอาวุโส",
         en: "SENIOR SOCCER TOURNAMENT PORTAL & LIVE STANDINGS"
@@ -312,6 +361,31 @@
         logoClearBtn: "ลบโลโก้",
         logoApplyBtn: "ใช้โลโก้นี้",
         logoUpdatedToast: "อัปเดตโลโก้แล้ว (กด 'บันทึก' ด้านบนเพื่อบันทึกถาวร)",
+        previewEditBtn: "จัดการรูปพรีวิว (สูงสุด 10 รูป)",
+        previewAutoBadge: "เลื่อนอัตโนมัติ",
+        previewPausedBadge: "หยุดชั่วคราว",
+        previewAddTitle: "จัดการรูปพรีวิวหน้าแรก (สูงสุด 10 รูป)",
+        previewMaxReached: "ครบสูงสุด 10 รูปแล้ว (ลบออกก่อนหากต้องการเพิ่มรูปใหม่)",
+        previewImgUrlLabel: "ลิงก์รูปภาพ (URL) หรืออัปโหลดไฟล์จากเครื่อง",
+        previewUploadBtnLabel: "อัปโหลดรูปพรีวิว (ย่อขนาดอัตโนมัติ)",
+        previewCaptionThLabel: "คำบรรยายภาพ (ไทย)",
+        previewCaptionEnLabel: "คำบรรยายภาพ (อังกฤษ)",
+        previewAddBtn: "+ เพิ่มรูปพรีวิว",
+        previewResetBtn: "คืนค่ารูปเริ่มต้น",
+        previewEmptyNotice: "ยังไม่มีรูปพรีวิวในหน้าแรก",
+        promoWatchBtn: "วิดีโอโปรโมตปีหน้า",
+        promoConfigBtn: "วิดีโอ YouTube โปรโมต",
+        promoModalTitle: "วิดีโอโปรโมตการแข่งขันปีหน้า",
+        promoSettingsTitle: "ตั้งค่าวิดีโอ YouTube โปรโมตปีหน้า (ป๊อปอัพหน้าเว็บ)",
+        promoEnableLabel: "เปิดแสดงวิดีโอโปรโมต",
+        promoAutoPopupLabel: "เด้งป๊อปอัพอัตโนมัติเมื่อเปิดหน้าแรก",
+        promoYoutubeUrlLabel: "วางลิงก์ YouTube (เช่น https://youtu.be/... หรือ https://www.youtube.com/watch?v=...)",
+        promoTitleThLabel: "หัวข้อป๊อปอัพ (ไทย)",
+        promoTitleEnLabel: "หัวข้อป๊อัพ (อังกฤษ)",
+        promoDescThLabel: "คำอธิบายสั้นๆ (ไทย)",
+        promoDescEnLabel: "คำอธิบายสั้นๆ (อังกฤษ)",
+        promoInvalidUrl: "กรุณาวางลิงก์ YouTube ที่ถูกต้องเพื่อให้แสดงวิดีโอ",
+        promoTestPopupBtn: "ทดลองเปิดป๊อปอัพวิดีโอ",
         homeBadge: "เหย้า",
         awayBadge: "เยือน",
         copyFromLabel: "คัดลอกโครงสร้างรุ่นและตารางแข่งจาก:",
@@ -445,6 +519,31 @@
         logoClearBtn: "Remove Logo",
         logoApplyBtn: "Apply Logo",
         logoUpdatedToast: "Logo updated (click 'Save' at top to save permanently)",
+        previewEditBtn: "Manage Preview (Max 10)",
+        previewAutoBadge: "Auto-Slide",
+        previewPausedBadge: "Paused",
+        previewAddTitle: "Manage Home Preview Slides (Up to 10 Photos)",
+        previewMaxReached: "Maximum of 10 slides reached (delete one before adding another)",
+        previewImgUrlLabel: "Image URL or upload from device",
+        previewUploadBtnLabel: "Upload Preview Image (Auto-resized)",
+        previewCaptionThLabel: "Caption (Thai)",
+        previewCaptionEnLabel: "Caption (English)",
+        previewAddBtn: "+ Add Slide",
+        previewResetBtn: "Reset Default Slides",
+        previewEmptyNotice: "No preview slides added yet",
+        promoWatchBtn: "Next Year Promo Video",
+        promoConfigBtn: "YouTube Promo Popup",
+        promoModalTitle: "Next Season Promo Video",
+        promoSettingsTitle: "Next Year YouTube Promo Video Settings (In-App Popup)",
+        promoEnableLabel: "Enable Promo Video",
+        promoAutoPopupLabel: "Auto-open popup when visiting Home",
+        promoYoutubeUrlLabel: "Paste YouTube URL (e.g. https://youtu.be/... or https://www.youtube.com/watch?v=...)",
+        promoTitleThLabel: "Popup Title (Thai)",
+        promoTitleEnLabel: "Popup Title (English)",
+        promoDescThLabel: "Short Description (Thai)",
+        promoDescEnLabel: "Short Description (English)",
+        promoInvalidUrl: "Please paste a valid YouTube link to embed the video",
+        promoTestPopupBtn: "Preview Video Popup",
         homeBadge: "HOME",
         awayBadge: "AWAY",
         copyFromLabel: "Copy divisions & fixtures structure from:",
@@ -576,9 +675,243 @@
     let showSchedulerModal = false;
     let showPrintMenu = false;
     let logoModalTarget = null;
+    let editingPreviewSlides = false;
+    let editingPromoVideo = false;
+    let showPromoPopup = false;
+    let promoDismissedThisSession = false;
+    let activeSlideIdx = 0;
+    let isPreviewPaused = false;
+    let previewIntervalId = null;
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let toastTimer = null;
+
+    function getPromoVideoConfig() {
+      if (!state.promoVideo || typeof state.promoVideo !== "object") {
+        state.promoVideo = { ...DEFAULT_PROMO_VIDEO };
+      }
+      return {
+        ...DEFAULT_PROMO_VIDEO,
+        ...state.promoVideo
+      };
+    }
+
+    function updatePromoVideoField(field, value) {
+      if (!isAdmin) return;
+      state.promoVideo = {
+        ...getPromoVideoConfig(),
+        [field]: value
+      };
+      markAdminDraft();
+      render();
+    }
+
+    function openPromoPopup() {
+      const cfg = getPromoVideoConfig();
+      const vid = extractYoutubeId(cfg.youtubeUrl);
+      if (!vid) {
+        showToast(I18N[state.lang].promoInvalidUrl);
+        return;
+      }
+      showPromoPopup = true;
+      renderPromoModal();
+    }
+
+    function closePromoPopup() {
+      showPromoPopup = false;
+      promoDismissedThisSession = true;
+      renderPromoModal();
+    }
+
+    function maybeAutoOpenPromoPopup() {
+      if (state.view !== "home" || isAdmin || promoDismissedThisSession || showPromoPopup) return;
+      const cfg = getPromoVideoConfig();
+      const vid = extractYoutubeId(cfg.youtubeUrl);
+      if (cfg.enabled && cfg.autoPopup && vid) {
+        showPromoPopup = true;
+      }
+    }
+
+    function renderPromoModal() {
+      const root = document.getElementById("promoModalRoot");
+      if (!root) return;
+      const cfg = getPromoVideoConfig();
+      const vid = extractYoutubeId(cfg.youtubeUrl);
+      if (!showPromoPopup || !vid) {
+        root.innerHTML = "";
+        return;
+      }
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const titleText = lang === "th" ? (cfg.titleTh || cfg.titleEn || t.promoModalTitle) : (cfg.titleEn || cfg.titleTh || t.promoModalTitle);
+      const descText = lang === "th" ? (cfg.descTh || cfg.descEn || "") : (cfg.descEn || cfg.descTh || "");
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0&modestbranding=1`;
+
+      root.innerHTML = `
+        <div onclick="if(event.target===this)closePromoPopup()" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+          <div class="bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 w-full max-w-3xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold shrink-0">▶ YouTube</span>
+                <h3 class="text-sm sm:text-base font-extrabold truncate">${escapeAttr(titleText)}</h3>
+              </div>
+              <button
+                type="button"
+                onclick="closePromoPopup()"
+                class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold shrink-0"
+              >✕ ${t.closeModalBtn}</button>
+            </div>
+
+            <div class="relative w-full bg-black aspect-video">
+              <iframe
+                src="${embedUrl}"
+                title="${escapeAttr(titleText)}"
+                class="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            ${descText ? `
+              <div class="px-4 sm:px-5 py-3 bg-slate-900 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                <p>${escapeAttr(descText)}</p>
+                <button type="button" onclick="closePromoPopup()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold ml-auto">
+                  ${t.closeModalBtn}
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function getPreviewSlides() {
+      if (!Array.isArray(state.previewSlides)) {
+        state.previewSlides = JSON.parse(JSON.stringify(DEFAULT_PREVIEW_SLIDES));
+      }
+      return state.previewSlides;
+    }
+
+    function goToSlide(idx, pauseAuto = false) {
+      const slides = getPreviewSlides();
+      if (slides.length === 0) {
+        activeSlideIdx = 0;
+        return;
+      }
+      activeSlideIdx = ((idx % slides.length) + slides.length) % slides.length;
+      if (pauseAuto) isPreviewPaused = true;
+      render();
+    }
+
+    function stepPreviewSlide(delta, pauseAuto = false) {
+      goToSlide(activeSlideIdx + delta, pauseAuto);
+    }
+
+    function togglePreviewAutoSlide() {
+      isPreviewPaused = !isPreviewPaused;
+      render();
+    }
+
+    function addPreviewSlide() {
+      if (!isAdmin) return;
+      const slides = getPreviewSlides();
+      if (slides.length >= MAX_PREVIEW_SLIDES) {
+        showToast(I18N[state.lang].previewMaxReached);
+        return;
+      }
+      const urlEl = document.getElementById("new_slide_url");
+      const thEl = document.getElementById("new_slide_cap_th");
+      const enEl = document.getElementById("new_slide_cap_en");
+      const imageUrl = String(urlEl ? urlEl.value : "").trim();
+      if (!imageUrl) return;
+      const captionTh = String(thEl ? thEl.value : "").trim() || captionEnOrDefault(enEl?.value, "th");
+      const captionEn = String(enEl ? enEl.value : "").trim() || captionEnOrDefault(thEl?.value, "en");
+      slides.push({
+        id: "slide_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        imageUrl,
+        captionTh,
+        captionEn
+      });
+      activeSlideIdx = slides.length - 1;
+      markAdminDraft();
+      render();
+    }
+
+    function captionEnOrDefault(otherVal, lang) {
+      const cleaned = String(otherVal || "").trim();
+      if (cleaned) return cleaned;
+      return lang === "th" ? "ภาพพรีวิวรายการแข่งขัน" : "Tournament Preview";
+    }
+
+    function updatePreviewSlideField(idx, field, val) {
+      if (!isAdmin) return;
+      const slides = getPreviewSlides();
+      if (!slides[idx]) return;
+      slides[idx][field] = String(val || "").trim();
+      markAdminDraft();
+      render();
+    }
+
+    function removePreviewSlide(idx) {
+      if (!isAdmin) return;
+      const slides = getPreviewSlides();
+      slides.splice(idx, 1);
+      if (activeSlideIdx >= slides.length) activeSlideIdx = Math.max(0, slides.length - 1);
+      markAdminDraft();
+      render();
+    }
+
+    function resetPreviewSlidesToDefault() {
+      if (!isAdmin) return;
+      state.previewSlides = JSON.parse(JSON.stringify(DEFAULT_PREVIEW_SLIDES));
+      activeSlideIdx = 0;
+      markAdminDraft();
+      render();
+    }
+
+    function handlePreviewSlideUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 840;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          const urlField = document.getElementById("new_slide_url");
+          if (urlField) urlField.value = dataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncPreviewAutoTimer() {
+      clearInterval(previewIntervalId);
+      previewIntervalId = null;
+      const slides = getPreviewSlides();
+      if (state.view === "home" && !isPreviewPaused && !editingPreviewSlides && !showPromoPopup && slides.length > 1) {
+        previewIntervalId = setInterval(() => {
+          if (state.view !== "home" || isPreviewPaused || editingPreviewSlides || showPromoPopup) return;
+          const curSlides = getPreviewSlides();
+          if (curSlides.length > 1) {
+            activeSlideIdx = (activeSlideIdx + 1) % curSlides.length;
+            render();
+          }
+        }, 4200);
+      }
+    }
 
     function getScoringFormula() {
       const ev = currentEvent();
@@ -672,6 +1005,11 @@
           activeEventId,
           activeTab: ["60", "65", "70", "75", "schedule"].includes(raw.activeTab) ? raw.activeTab : "60",
           portalLogoUrl: raw.portalLogoUrl || "",
+          previewSlides: Array.isArray(raw.previewSlides) ? raw.previewSlides.slice(0, MAX_PREVIEW_SLIDES) : JSON.parse(JSON.stringify(DEFAULT_PREVIEW_SLIDES)),
+          promoVideo: {
+            ...DEFAULT_PROMO_VIDEO,
+            ...(raw.promoVideo || {})
+          },
           portalTitle: raw.portalTitle || DEFAULT_STATE.portalTitle,
           portalSubtitle: raw.portalSubtitle || DEFAULT_STATE.portalSubtitle,
           events: raw.events.map(ev => ({
@@ -767,6 +1105,7 @@
       }
       saveState();
       if (isAdmin) adminSnapshot = JSON.stringify(state);
+      maybeAutoOpenPromoPopup();
       render();
     });
 
@@ -809,6 +1148,8 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      editingPreviewSlides = false;
+      editingPromoVideo = false;
       logoModalTarget = null;
       showToast(I18N[state.lang].savedChangesToast);
       render();
@@ -837,6 +1178,8 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      editingPreviewSlides = false;
+      editingPromoVideo = false;
       logoModalTarget = null;
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].discardedChangesToast);
@@ -864,6 +1207,8 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      editingPreviewSlides = false;
+      editingPromoVideo = false;
       hasUnsavedChanges = false;
       adminSnapshot = null;
       showCreateModal = false;
@@ -891,6 +1236,8 @@
         editingFinalPlacements = false;
         editingFinalMatchTeams = {};
         editingScoringRulesText = false;
+        editingPreviewSlides = false;
+        editingPromoVideo = false;
         hasUnsavedChanges = false;
         adminSnapshot = JSON.stringify(state);
         showToast(t.adminMode);
@@ -1056,6 +1403,8 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      editingPreviewSlides = false;
+      editingPromoVideo = false;
       showPrintMenu = false;
       if (!isAdmin) saveState();
       render();
@@ -1780,19 +2129,6 @@
       render();
     }
 
-    async function copyShareLink() {
-      const encoded = encodeState(state);
-      const url = `${location.origin}${location.pathname}#data=${encodeURIComponent(encoded)}`;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-          showToast(I18N[state.lang].copied);
-          return;
-        }
-      } catch (e) {}
-      showToast(I18N[state.lang].copyFailed);
-    }
-
     function renderScoreControl(divKey, idx, field, val) {
       if (!isAdmin) {
         return `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${val}</span>`;
@@ -2232,6 +2568,309 @@
       `;
     }
 
+    function renderPromoVideoEditorHtml() {
+      if (!isAdmin || !editingPromoVideo) return "";
+      const t = I18N[state.lang];
+      const cfg = getPromoVideoConfig();
+      const hasValidVid = Boolean(extractYoutubeId(cfg.youtubeUrl));
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border-2 border-rose-400 p-4 sm:p-5 mb-6 text-xs space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">🎬 ${t.promoSettingsTitle}</h3>
+            <div class="flex items-center gap-2">
+              ${hasValidVid ? `
+                <button type="button" onclick="openPromoPopup()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">
+                  ▶ ${t.promoTestPopupBtn}
+                </button>
+              ` : ""}
+              <button type="button" onclick="editingPromoVideo=false;render()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+                ${t.closeEditBtn}
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" ${cfg.enabled ? "checked" : ""} onchange="updatePromoVideoField('enabled', this.checked)" />
+              <span>${t.promoEnableLabel}</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" ${cfg.autoPopup ? "checked" : ""} onchange="updatePromoVideoField('autoPopup', this.checked)" />
+              <span>${t.promoAutoPopupLabel}</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="md:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">${t.promoYoutubeUrlLabel}</label>
+              <input
+                type="url"
+                value="${escapeAttr(cfg.youtubeUrl || "")}"
+                placeholder="https://www.youtube.com/watch?v=..."
+                onchange="updatePromoVideoField('youtubeUrl', this.value)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${t.promoTitleThLabel}</label>
+              <input
+                type="text"
+                value="${escapeAttr(cfg.titleTh || "")}"
+                onchange="updatePromoVideoField('titleTh', this.value)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-1.5"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${t.promoTitleEnLabel}</label>
+              <input
+                type="text"
+                value="${escapeAttr(cfg.titleEn || "")}"
+                onchange="updatePromoVideoField('titleEn', this.value)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-1.5"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${t.promoDescThLabel}</label>
+              <input
+                type="text"
+                value="${escapeAttr(cfg.descTh || "")}"
+                onchange="updatePromoVideoField('descTh', this.value)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-1.5"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${t.promoDescEnLabel}</label>
+              <input
+                type="text"
+                value="${escapeAttr(cfg.descEn || "")}"
+                onchange="updatePromoVideoField('descEn', this.value)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-1.5"
+              />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPreviewCarouselHtml() {
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const slides = getPreviewSlides();
+      const promoCfg = getPromoVideoConfig();
+      const hasPromoVideo = promoCfg.enabled && Boolean(extractYoutubeId(promoCfg.youtubeUrl));
+
+      if (slides.length === 0 && !isAdmin) return "";
+
+      const safeIdx = slides.length > 0 ? (activeSlideIdx % slides.length) : 0;
+      const currentSlide = slides[safeIdx] || null;
+      const captionText = currentSlide
+        ? (lang === "th" ? (currentSlide.captionTh || currentSlide.captionEn || "") : (currentSlide.captionEn || currentSlide.captionTh || ""))
+        : t.previewEmptyNotice;
+      const canAddMore = slides.length < MAX_PREVIEW_SLIDES;
+
+      const editorPanelHtml = (isAdmin && editingPreviewSlides) ? `
+        <div class="border-t border-slate-200 bg-slate-50/90 p-4 sm:p-5 space-y-4 text-xs no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-slate-900 text-sm">🖼️ ${t.previewAddTitle} (${slides.length}/${MAX_PREVIEW_SLIDES})</h4>
+            <button type="button" onclick="resetPreviewSlidesToDefault()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold">
+              ${t.previewResetBtn}
+            </button>
+          </div>
+
+          ${canAddMore ? `
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">${t.previewImgUrlLabel}</label>
+                  <input id="new_slide_url" type="text" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">${t.previewUploadBtnLabel}</label>
+                  <input type="file" accept="image/*" onchange="handlePreviewSlideUpload(this)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 bg-slate-50" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">${t.previewCaptionThLabel}</label>
+                  <input id="new_slide_cap_th" type="text" placeholder="คำบรรยายภาษาไทย..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">${t.previewCaptionEnLabel}</label>
+                  <input id="new_slide_cap_en" type="text" placeholder="English caption..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="addPreviewSlide()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">
+                  ${t.previewAddBtn}
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">
+              ${t.previewMaxReached}
+            </div>
+          `}
+
+          ${slides.length > 0 ? `
+            <div class="space-y-2">
+              ${slides.map((s, idx) => `
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span class="text-xs font-extrabold text-slate-400 w-5 text-center shrink-0">${idx + 1}</span>
+                    <img src="${escapeAttr(s.imageUrl)}" alt="Slide ${idx + 1}" class="h-12 w-16 rounded-lg object-cover border border-slate-200 shrink-0" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-w-[180px]">
+                      <input type="text" value="${escapeAttr(s.captionTh || "")}" placeholder="${t.previewCaptionThLabel}" onchange="updatePreviewSlideField(${idx}, 'captionTh', this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1" />
+                      <input type="text" value="${escapeAttr(s.captionEn || "")}" placeholder="${t.previewCaptionEnLabel}" onchange="updatePreviewSlideField(${idx}, 'captionEn', this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1" />
+                    </div>
+                  </div>
+                  <button type="button" onclick="removePreviewSlide(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">
+                    ${t.deleteScorerBtn}
+                  </button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      ` : "";
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+          ${currentSlide ? `
+            <!-- คอมพิวเตอร์ (>= 640px): แบ่งซ้ายเป็นรูปสไลด์ / ขวาเป็นรายละเอียด ปุ่มวิดีโอโปรโมต และปุ่มควบคุม -->
+            <div class="hidden sm:grid sm:grid-cols-12 items-stretch">
+              <div class="sm:col-span-7 relative bg-slate-900 h-56 md:h-64 overflow-hidden">
+                <img
+                  src="${escapeAttr(currentSlide.imageUrl)}"
+                  alt="${escapeAttr(captionText)}"
+                  class="w-full h-full object-cover transition-opacity duration-300"
+                />
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isPreviewPaused ? "bg-amber-400 text-slate-950" : "bg-emerald-400 text-slate-950"}">
+                    ${isPreviewPaused ? "❚❚ " + t.previewPausedBadge : "▶ " + t.previewAutoBadge}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/75 text-white">
+                    ${safeIdx + 1} / ${slides.length}
+                  </span>
+                </div>
+              </div>
+
+              <div class="sm:col-span-5 p-5 flex flex-col justify-between bg-gradient-to-br from-slate-50 to-white">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      ${escapeAttr(state.portalTitle[lang])}
+                    </span>
+                  </div>
+                  <p class="text-sm md:text-base font-extrabold text-slate-900 leading-relaxed">
+                    ${escapeAttr(captionText)}
+                  </p>
+                  ${hasPromoVideo ? `
+                    <button
+                      type="button"
+                      onclick="openPromoPopup()"
+                      class="mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-sm transition no-print"
+                    >
+                      <span>🎬</span>
+                      <span>${escapeAttr(lang === "th" ? (promoCfg.titleTh || t.promoWatchBtn) : (promoCfg.titleEn || t.promoWatchBtn))}</span>
+                    </button>
+                  ` : ""}
+                </div>
+
+                <div class="pt-4 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="stepPreviewSlide(-1, true)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">◀</button>
+                      <button type="button" onclick="stepPreviewSlide(1, true)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">▶</button>
+                      <button type="button" onclick="togglePreviewAutoSlide()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                        ${isPreviewPaused ? "▶" : "❚❚"}
+                      </button>
+                    </div>
+                    ${isAdmin ? `
+                      <button type="button" onclick="editingPreviewSlides=!editingPreviewSlides;render()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold no-print">
+                        ${editingPreviewSlides ? t.closeEditBtn : t.previewEditBtn}
+                      </button>
+                    ` : ""}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${slides.map((s, idx) => `
+                      <button
+                        type="button"
+                        onclick="goToSlide(${idx}, true)"
+                        class="h-2 rounded-full transition-all ${idx === safeIdx ? "w-6 bg-slate-900" : "w-2 bg-slate-300 hover:bg-slate-400"}"
+                        aria-label="Slide ${idx + 1}"
+                      ></button>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- มือถือ (< 640px): สไลด์แนวนอนกะทัดรัดพร้อมคำบรรยายและปุ่มเลื่อน -->
+            <div class="sm:hidden">
+              <div class="relative bg-slate-900 h-44 overflow-hidden">
+                <img
+                  src="${escapeAttr(currentSlide.imageUrl)}"
+                  alt="${escapeAttr(captionText)}"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-3 flex items-end justify-between gap-2">
+                  <p class="text-xs font-bold text-white leading-snug line-clamp-2 flex-1">
+                    ${escapeAttr(captionText)}
+                  </p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/20 text-white backdrop-blur-xs shrink-0">
+                    ${safeIdx + 1}/${slides.length}
+                  </span>
+                </div>
+              </div>
+              <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <div class="flex flex-wrap items-center gap-1">
+                  ${slides.map((s, idx) => `
+                    <button
+                      type="button"
+                      onclick="goToSlide(${idx}, true)"
+                      class="h-2 rounded-full transition-all ${idx === safeIdx ? "w-4 bg-slate-900" : "w-1.5 bg-slate-300"}"
+                      aria-label="Slide ${idx + 1}"
+                    ></button>
+                  `).join("")}
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="stepPreviewSlide(-1, true)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold">◀</button>
+                  <button type="button" onclick="stepPreviewSlide(1, true)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold">▶</button>
+                  <button type="button" onclick="togglePreviewAutoSlide()" class="px-2 h-7 rounded-lg bg-white border border-slate-200 text-[11px] font-bold">
+                    ${isPreviewPaused ? "▶" : "❚❚"}
+                  </button>
+                  ${isAdmin ? `
+                    <button type="button" onclick="editingPreviewSlides=!editingPreviewSlides;render()" class="px-2 h-7 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold no-print">
+                      ${editingPreviewSlides ? t.closeEditBtn : t.previewEditBtn}
+                    </button>
+                  ` : ""}
+                </div>
+              </div>
+              ${hasPromoVideo ? `
+                <div class="px-3.5 py-2 bg-rose-50 border-t border-rose-100 flex items-center justify-between gap-2 no-print">
+                  <span class="text-xs font-extrabold text-rose-900 truncate">🎬 ${escapeAttr(lang === "th" ? (promoCfg.titleTh || t.promoWatchBtn) : (promoCfg.titleEn || t.promoWatchBtn))}</span>
+                  <button type="button" onclick="openPromoPopup()" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold shrink-0">
+                    ▶ Play
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+          ` : `
+            <div class="p-4 flex items-center justify-between gap-2 bg-slate-50 text-xs text-slate-500">
+              <span>${t.previewEmptyNotice}</span>
+              ${isAdmin ? `
+                <button type="button" onclick="editingPreviewSlides=!editingPreviewSlides;render()" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold no-print">
+                  ${editingPreviewSlides ? t.closeEditBtn : t.previewEditBtn}
+                </button>
+              ` : ""}
+            </div>
+          `}
+
+          ${editorPanelHtml}
+        </div>
+      `;
+    }
+
     function renderLangSwitchHtml() {
       return `
         <button type="button" onclick="state.lang='en';if(!isAdmin)saveState();render()" class="px-3 py-1.5 rounded text-xs font-bold ${state.lang==='en'?'bg-amber-400 text-slate-900':'bg-slate-700 text-white'}">ENG</button>
@@ -2442,6 +3081,8 @@
     function renderHome() {
       const t = I18N[state.lang];
       const lang = state.lang;
+      const promoCfg = getPromoVideoConfig();
+      const hasPromoVid = promoCfg.enabled && Boolean(extractYoutubeId(promoCfg.youtubeUrl));
 
       const createModalHtml = (isAdmin && showCreateModal) ? `
         <div class="bg-white rounded-2xl shadow-lg border-2 border-teal-500 p-5 mb-6 no-print">
@@ -2625,9 +3266,18 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2 ml-auto no-print">
+              ${hasPromoVid ? `
+                <button type="button" onclick="openPromoPopup()" class="px-3 py-1.5 rounded text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white inline-flex items-center gap-1">
+                  <span>🎬</span>
+                  <span>${t.promoWatchBtn}</span>
+                </button>
+              ` : ""}
               ${renderLangSwitchHtml()}
               ${renderAdminSaveCancelHtml()}
               ${isAdmin ? `
+                <button type="button" onclick="editingPromoVideo=!editingPromoVideo;render()" class="px-3 py-1.5 rounded text-xs font-bold ${editingPromoVideo ? 'bg-rose-600 text-white' : 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50'}">
+                  🎬 ${t.promoConfigBtn}
+                </button>
                 <button type="button" onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-1.5 rounded text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950">
                   ${t.createEventBtn}
                 </button>
@@ -2644,6 +3294,8 @@
         </div>
 
         ${createModalHtml}
+        ${renderPromoVideoEditorHtml()}
+        ${renderPreviewCarouselHtml()}
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           ${cardsHtml}
@@ -3440,11 +4092,14 @@
       const appEl = document.getElementById("app");
       if (!appEl) return;
       appEl.innerHTML = state.view === "event" ? renderEventDetail() : renderHome();
+      renderPromoModal();
       renderLogoModal();
       renderAdminFab();
       renderSchedulerModal();
+      syncPreviewAutoTimer();
     }
 
+    maybeAutoOpenPromoPopup();
     render();
   </script>
 </body>
