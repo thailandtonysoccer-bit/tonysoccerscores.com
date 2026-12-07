@@ -175,6 +175,20 @@
       return String(val || "").replace(/^#+/, "").trim();
     }
 
+    function compareJerseyAsc(aJersey, bJersey) {
+      const aStr = formatJerseyNumber(aJersey);
+      const bStr = formatJerseyNumber(bJersey);
+      const aNum = Number(aStr);
+      const bNum = Number(bStr);
+      const aIsNum = aStr !== "" && !Number.isNaN(aNum);
+      const bIsNum = bStr !== "" && !Number.isNaN(bNum);
+      if (aIsNum && bIsNum) {
+        if (aNum !== bNum) return aNum - bNum;
+        return aStr.localeCompare(bStr, undefined, { numeric: true });
+      }
+      return aStr.localeCompare(bStr, undefined, { numeric: true });
+    }
+
     function inferFinalStageFromMatch(divKey, m) {
       if (m && (m.finalStage === "final12" || m.finalStage === "final34")) {
         return m.finalStage;
@@ -310,7 +324,7 @@
         closeEditBtn: "ปิดช่องแก้",
         enableScorerCondBtn: "+ เพิ่มเงื่อนไขตารางคนยิงสูงสุด",
         disableScorerCondBtn: "ลบเงื่อนไขตารางคนยิงสูงสุด",
-        scorerCondHint: "เปิดเงื่อนไขแล้ว: กดที่ปุ่มชื่อทีมเพื่อเพิ่มเบอร์เสื้อและจำนวนประตูของทีมนั้น",
+        scorerCondHint: "เปิดเงื่อนไขแล้ว: กดที่ปุ่มชื่อทีมเพื่อกรอกเพิ่ม/ลบรายชื่อนักเตะ เบอร์เสื้อ และจำนวนประตูของทีมนั้น (เรียงเบอร์น้อยไปมาก)",
         addScorerTableBtn: "+ เพิ่มตารางคนยิงสูงสุด",
         removeScorerTableBtn: "ลบตารางคนยิงสูงสุด",
         hideScorerEyeBtn: "ซ่อนดาวยิงสูงสุด",
@@ -319,14 +333,21 @@
         showTop3ScorersBtn: "แสดง 1-3",
         hiddenByAdminNotice: "แอดมินซ่อนตารางคนยิงสูงสุดไว้ชั่วคราว",
         topScorerTitle: "ตารางคนยิงสูงสุด (Top Scorers)",
-        topScorerSub: "แสดงสูงสุดอันดับที่ 1-3 (กด 'ดูทั้งหมด' เพื่อดูทุกรายการ)",
+        topScorerSub: "เรียงลำดับ ชื่อ / เบอร์เสื้อ / จำนวน • เบอร์เสื้อเรียงจากน้อยไปมาก (กด 'ดูทั้งหมด' เพื่อดูทุกรายการ)",
+        playerNameCol: "ชื่อ",
         jerseyCol: "เบอร์เสื้อ",
-        goalsCol: "ประตู",
-        jerseyPlaceholder: "เบอร์เสื้อ (เช่น 9, 10)",
-        goalsPlaceholder: "ประตู",
-        addScorerBtn: "+ เพิ่มเบอร์เสื้อ",
+        goalsCol: "จำนวน",
+        playerNamePlaceholder: "ชื่อนักเตะ",
+        jerseyPlaceholder: "เบอร์เสื้อ (เช่น 7, 9, 10)",
+        goalsPlaceholder: "จำนวน",
+        addScorerBtn: "+ เพิ่มนักเตะ",
         deleteScorerBtn: "ลบ",
-        noScorersYet: "ยังไม่มีข้อมูลเบอร์เสื้อและประตูในรุ่นนี้",
+        noScorersYet: "ยังไม่มีข้อมูลนักเตะ เบอร์เสื้อ และจำนวนในรุ่นนี้",
+        searchPlayerBtn: "ค้นหานักเตะ",
+        searchPlayerTitle: "ค้นหารายชื่อนักเตะว่าอยู่ทีมไหน",
+        searchPlayerPlaceholder: "พิมพ์ชื่อนักเตะ หรือเบอร์เสื้อ...",
+        searchPlayerHint: "พิมพ์ชื่อหรือเบอร์เสื้อเพื่อค้นหาว่าอยู่ทีมใด (ค้นหาข้ามรุ่นในรายการนี้ได้)",
+        searchNoResult: "ไม่พบรายชื่อนักเตะที่ตรงกับคำค้นหา",
         finalStandingsTitle: "สรุปอันดับรอบชิงชนะเลิศ (ที่ 1 - 2 - 3 - 4)",
         finalStandingsSub: "ตัดสินอัตโนมัติจากผลคู่ชิงที่ 1-2 และคู่ชิงที่ 3-4",
         editFinalTableBtn: "แก้ไขตารางรอบชิง",
@@ -436,7 +457,7 @@
         closeEditBtn: "Hide",
         enableScorerCondBtn: "+ Add Top Scorer Condition",
         disableScorerCondBtn: "Remove Top Scorer Condition",
-        scorerCondHint: "Condition active: Click any team button to add jersey numbers & goals for that team",
+        scorerCondHint: "Condition active: Click any team button to add/remove players, jersey numbers & goals (sorted low to high jersey #)",
         addScorerTableBtn: "+ Add Top Scorers Table",
         removeScorerTableBtn: "Remove Top Scorers Table",
         hideScorerEyeBtn: "Hide Top Scorers",
@@ -445,14 +466,21 @@
         showTop3ScorersBtn: "Top 1-3 Only",
         hiddenByAdminNotice: "Top scorers table is currently hidden by admin",
         topScorerTitle: "Top Scorers",
-        topScorerSub: "Showing top 1-3 by default (click 'View All' to expand)",
+        topScorerSub: "Ordered by Name / Jersey # / Goals • Jersey # sorted ascending (click 'View All' to expand)",
+        playerNameCol: "Name",
         jerseyCol: "Jersey #",
         goalsCol: "Goals",
-        jerseyPlaceholder: "Jersey # (e.g. 9, 10)",
+        playerNamePlaceholder: "Player name",
+        jerseyPlaceholder: "Jersey # (e.g. 7, 9, 10)",
         goalsPlaceholder: "Goals",
-        addScorerBtn: "+ Add Jersey #",
+        addScorerBtn: "+ Add Player",
         deleteScorerBtn: "Delete",
-        noScorersYet: "No jersey numbers and goals recorded for this division yet",
+        noScorersYet: "No player names, jersey numbers, and goals recorded for this division yet",
+        searchPlayerBtn: "Find Player",
+        searchPlayerTitle: "Find Which Team a Player Belongs To",
+        searchPlayerPlaceholder: "Search player name or jersey #...",
+        searchPlayerHint: "Type a player name or jersey number to check their team across divisions",
+        searchNoResult: "No matching players found",
         finalStandingsTitle: "Final Placement Standings (1st - 2nd - 3rd - 4th)",
         finalStandingsSub: "Decided automatically from the 1st-2nd & 3rd-4th final matches",
         editFinalTableBtn: "Edit Final Table",
@@ -537,6 +565,8 @@
     let editingFinalMatchTeams = {};
     let selectedScorerTeamByDiv = {};
     let showAllScorersByDiv = {};
+    let showPlayerSearchPanel = false;
+    let playerSearchQuery = "";
     let showScoringRulesPanel = false;
     let editingScoringRulesText = false;
     let hasUnsavedChanges = false;
@@ -1246,15 +1276,18 @@
       if (!isAdmin) return;
       const div = currentEvent().divisions[divKey];
       if (!Array.isArray(div.scorers)) div.scorers = [];
+      const nameInput = document.getElementById(`scorer_name_${divKey}`);
       const jerseyInput = document.getElementById(`scorer_jersey_${divKey}`);
       const goalsInput = document.getElementById(`scorer_goals_${divKey}`);
+      const name = String(nameInput ? nameInput.value : "").trim();
       const jersey = formatJerseyNumber(jerseyInput ? jerseyInput.value : "");
-      const goals = Math.max(0, parseInt(goalsInput ? goalsInput.value : "1", 10) || 0);
-      if (!jersey || !teamName) return;
+      const goals = Math.max(0, parseInt(goalsInput ? goalsInput.value : "0", 10) || 0);
+      if ((!name && !jersey) || !teamName) return;
 
       div.scorers.push({
         id: "sc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         team: teamName,
+        name,
         jersey,
         goals
       });
@@ -1269,7 +1302,9 @@
       if (!Array.isArray(div.scorers)) return;
       const item = div.scorers.find(s => s.id === scorerId);
       if (!item) return;
-      if (field === "jersey") {
+      if (field === "name") {
+        item.name = String(rawVal || "").trim();
+      } else if (field === "jersey") {
         item.jersey = formatJerseyNumber(rawVal);
       } else if (field === "goals") {
         item.goals = Math.max(0, parseInt(rawVal || 0, 10) || 0);
@@ -1287,17 +1322,99 @@
       render();
     }
 
+    function getTeamScorersSorted(divKey, teamName) {
+      const div = currentEvent().divisions[divKey];
+      const list = Array.isArray(div.scorers) ? div.scorers : [];
+      return list
+        .filter(s => s.team === teamName)
+        .map(s => ({
+          ...s,
+          name: String(s.name || "").trim(),
+          jersey: formatJerseyNumber(s.jersey),
+          goals: Math.max(0, Number(s.goals) || 0)
+        }))
+        .sort((a, b) => compareJerseyAsc(a.jersey, b.jersey) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+    }
+
     function getSortedScorers(divKey) {
       const div = currentEvent().divisions[divKey];
       const list = Array.isArray(div.scorers) ? div.scorers : [];
       return list
-        .filter(s => formatJerseyNumber(s.jersey).length > 0 && String(s.team || "").trim().length > 0)
+        .filter(s => (formatJerseyNumber(s.jersey).length > 0 || String(s.name || "").trim().length > 0) && String(s.team || "").trim().length > 0)
         .map(s => ({
           ...s,
+          name: String(s.name || "").trim(),
           jersey: formatJerseyNumber(s.jersey),
           goals: Math.max(0, Number(s.goals) || 0)
         }))
-        .sort((a, b) => b.goals - a.goals || String(a.team).localeCompare(String(b.team)) || String(a.jersey).localeCompare(String(b.jersey), undefined, { numeric: true }));
+        .sort((a, b) => b.goals - a.goals || compareJerseyAsc(a.jersey, b.jersey) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+    }
+
+    function searchPlayersInEvent(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      if (!q) return [];
+      const ev = currentEvent();
+      const lang = state.lang;
+      const matches = [];
+      Object.entries(ev.divisions || {}).forEach(([dk, div]) => {
+        (div.scorers || []).forEach(sc => {
+          const pName = String(sc.name || "").trim();
+          const pJersey = formatJerseyNumber(sc.jersey);
+          const pTeam = String(sc.team || "").trim();
+          if (!pName && !pJersey) return;
+          const hitName = pName.toLowerCase().includes(q);
+          const hitJersey = pJersey.toLowerCase().includes(q) || (`#${pJersey}`).toLowerCase().includes(q);
+          const hitTeam = pTeam.toLowerCase().includes(q);
+          if (hitName || hitJersey || hitTeam) {
+            matches.push({
+              divKey: dk,
+              divLabel: div.tabName?.[lang] || dk,
+              team: pTeam,
+              name: pName,
+              jersey: pJersey,
+              goals: Math.max(0, Number(sc.goals) || 0)
+            });
+          }
+        });
+      });
+      return matches.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }) || compareJerseyAsc(a.jersey, b.jersey));
+    }
+
+    function updatePlayerSearchQuery(val) {
+      playerSearchQuery = String(val || "");
+      const resultsEl = document.getElementById("playerSearchResults");
+      if (resultsEl) {
+        resultsEl.innerHTML = renderPlayerSearchResultsHtml();
+      }
+    }
+
+    function renderPlayerSearchResultsHtml() {
+      const t = I18N[state.lang];
+      const q = String(playerSearchQuery || "").trim();
+      if (!q) {
+        return `<div class="text-xs text-slate-500 py-2">${t.searchPlayerHint}</div>`;
+      }
+      const results = searchPlayersInEvent(q);
+      if (results.length === 0) {
+        return `<div class="text-xs text-rose-600 font-semibold py-2">${t.searchNoResult}</div>`;
+      }
+      return `
+        <div class="divide-y divide-slate-100 bg-white rounded-xl border border-slate-200 overflow-hidden mt-2">
+          ${results.map(item => `
+            <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-slate-50">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-900 text-sm">${item.name ? escapeAttr(item.name) : "-"}</span>
+                ${item.jersey ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 font-extrabold">#${escapeAttr(item.jersey)}</span>` : ""}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 font-extrabold">${escapeAttr(item.team)}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${escapeAttr(item.divLabel)}</span>
+                <span class="text-slate-500 font-bold">⚽ ${item.goals}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
     }
 
     function isFinalDayPlacementMatch(divKey, match) {
@@ -1969,30 +2086,43 @@
                 <table class="w-full text-sm text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-800 text-white text-xs">
-                      <th class="py-2.5 px-3 text-center w-16">${escapeAttr(div.headers?.[lang]?.rank || "#")}</th>
-                      <th class="py-2.5 px-3 text-center w-28">${t.jerseyCol}</th>
+                      <th class="py-2.5 px-3 text-center w-14">${escapeAttr(div.headers?.[lang]?.rank || "#")}</th>
+                      <th class="py-2.5 px-3">${t.playerNameCol}</th>
+                      <th class="py-2.5 px-3 text-center w-24">${t.jerseyCol}</th>
+                      <th class="py-2.5 px-3 text-center w-24">${t.goalsCol}</th>
                       <th class="py-2.5 px-3">${escapeAttr(div.headers?.[lang]?.team || t.finalTeamCol)}</th>
-                      <th class="py-2.5 px-3 text-center w-28">${t.goalsCol}</th>
-                      ${isAdmin ? `<th class="py-2.5 px-3 text-center w-24 no-print"></th>` : ""}
+                      ${isAdmin ? `<th class="py-2.5 px-3 text-center w-20 no-print"></th>` : ""}
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
                     ${visibleRows.length > 0 ? visibleRows.map((sc, idx) => `
                       <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
                         <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">
+                          ${isAdmin ? `
+                            <input
+                              type="text"
+                              value="${escapeAttr(sc.name || "")}"
+                              placeholder="${t.playerNamePlaceholder}"
+                              onchange="updateScorerEntry('${divKey}', '${sc.id}', 'name', this.value)"
+                              class="w-full min-w-[120px] max-w-[180px] border border-slate-300 rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
+                            />
+                          ` : `
+                            <span>${sc.name ? escapeAttr(sc.name) : "-"}</span>
+                          `}
+                        </td>
                         <td class="py-2.5 px-3 text-center">
                           ${isAdmin ? `
                             <input
                               type="text"
                               value="${escapeAttr(formatJerseyNumber(sc.jersey))}"
                               onchange="updateScorerEntry('${divKey}', '${sc.id}', 'jersey', this.value)"
-                              class="w-20 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
+                              class="w-16 border border-slate-300 rounded-md px-2 py-0.5 text-center text-xs font-extrabold text-slate-900"
                             />
                           ` : `
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">${escapeAttr(formatJerseyNumber(sc.jersey))}</span>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">${sc.jersey ? escapeAttr(formatJerseyNumber(sc.jersey)) : "-"}</span>
                           `}
                         </td>
-                        <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeAttr(sc.team)}</td>
                         <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
                           ${isAdmin ? `
                             <input
@@ -2006,6 +2136,7 @@
                             <span>${sc.goals}</span>
                           `}
                         </td>
+                        <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${escapeAttr(sc.team)}</td>
                         ${isAdmin ? `
                           <td class="py-2.5 px-3 text-center no-print">
                             <button
@@ -2018,7 +2149,7 @@
                       </tr>
                     `).join("") : `
                       <tr>
-                        <td colspan="${isAdmin ? 5 : 4}" class="py-5 px-4 text-center text-xs text-slate-400">
+                        <td colspan="${isAdmin ? 6 : 5}" class="py-5 px-4 text-center text-xs text-slate-400">
                           ${t.noScorersYet}
                         </td>
                       </tr>
@@ -2857,6 +2988,31 @@
         `;
       })() : "";
 
+      const playerSearchBoxHtml = showPlayerSearchPanel ? `
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 mb-6 text-sm no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">🔍 ${t.searchPlayerTitle}</h3>
+            <button
+              type="button"
+              onclick="showPlayerSearchPanel=false;render()"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
+            >
+              ${t.closeModalBtn}
+            </button>
+          </div>
+          <input
+            type="text"
+            value="${escapeAttr(playerSearchQuery)}"
+            oninput="updatePlayerSearchQuery(this.value)"
+            placeholder="${t.searchPlayerPlaceholder}"
+            class="w-full border border-indigo-300 rounded-xl px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <div id="playerSearchResults">
+            ${renderPlayerSearchResultsHtml()}
+          </div>
+        </div>
+      ` : "";
+
       const scoringRulesBoxHtml = showScoringRulesPanel ? `
         <div class="bg-white rounded-2xl shadow-sm border border-amber-300 p-5 mb-6 text-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -2952,7 +3108,7 @@
 
       const selectedTeamForScorer = activeDiv.topScorerEnabled ? (selectedScorerTeamByDiv[activeDivKey] || "") : "";
       const selectedTeamScorers = selectedTeamForScorer
-        ? (activeDiv.scorers || []).filter(s => s.team === selectedTeamForScorer)
+        ? getTeamScorersSorted(activeDivKey, selectedTeamForScorer)
         : [];
 
       const adminEditorBoxHtml = (isAdmin && !isScheduleTab) ? `
@@ -3093,6 +3249,12 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                       <input
+                        id="scorer_name_${activeDivKey}"
+                        type="text"
+                        placeholder="${t.playerNamePlaceholder}"
+                        class="w-40 sm:w-48 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold"
+                      />
+                      <input
                         id="scorer_jersey_${activeDivKey}"
                         type="text"
                         placeholder="${t.jerseyPlaceholder}"
@@ -3104,7 +3266,7 @@
                         min="0"
                         value="1"
                         placeholder="${t.goalsPlaceholder}"
-                        class="w-24 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                        class="w-20 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
                       />
                       <button
                         type="button"
@@ -3118,15 +3280,23 @@
                       <div class="pt-2 border-t border-slate-100 space-y-1.5">
                         ${selectedTeamScorers.map(sc => `
                           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-lg text-xs">
-                            <div class="flex items-center gap-2">
-                              <span class="font-bold text-slate-500">${t.jerseyCol}:</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="font-bold text-slate-500">${t.playerNameCol}:</span>
+                              <input
+                                type="text"
+                                value="${escapeAttr(sc.name || "")}"
+                                placeholder="${t.playerNamePlaceholder}"
+                                onchange="updateScorerEntry('${activeDivKey}', '${sc.id}', 'name', this.value)"
+                                class="w-32 sm:w-40 border border-slate-300 bg-white rounded px-2 py-0.5 font-bold"
+                              />
+                              <span class="font-bold text-slate-500 ml-1">${t.jerseyCol}:</span>
                               <input
                                 type="text"
                                 value="${escapeAttr(formatJerseyNumber(sc.jersey))}"
                                 onchange="updateScorerEntry('${activeDivKey}', '${sc.id}', 'jersey', this.value)"
                                 class="w-16 border border-slate-300 bg-white rounded px-1.5 py-0.5 text-center font-extrabold"
                               />
-                              <span class="font-bold text-slate-500 ml-2">${t.goalsCol}:</span>
+                              <span class="font-bold text-slate-500 ml-1">${t.goalsCol}:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -3235,7 +3405,15 @@
         ${fixturesHtml}
         ${dailyScheduleHtml}
 
-        <div class="mb-6 no-print flex flex-wrap items-center justify-between gap-3">
+        <div class="mb-6 no-print flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onclick="showPlayerSearchPanel=!showPlayerSearchPanel;render()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs md:text-sm font-extrabold transition shadow-sm ${showPlayerSearchPanel ? 'bg-indigo-600 text-white' : 'bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300'}"
+          >
+            <span>🔍</span>
+            <span>${t.searchPlayerBtn}</span>
+          </button>
           <button
             type="button"
             onclick="showScoringRulesPanel=!showScoringRulesPanel;if(!showScoringRulesPanel)editingScoringRulesText=false;render()"
@@ -3246,6 +3424,7 @@
           </button>
         </div>
 
+        ${playerSearchBoxHtml}
         ${scoringRulesBoxHtml}
       `;
     }
