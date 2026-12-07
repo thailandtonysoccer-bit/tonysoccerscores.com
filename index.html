@@ -24,7 +24,8 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
-  <div id="app" class="max-w-7xl mx-auto p-4 md:p-6"></div>
+  <div id="app" class="max-w-7xl mx-auto p-3 sm:p-4 md:p-6"></div>
+  <div id="logoModalRoot" class="no-print"></div>
   <div id="scheduleModalRoot" class="no-print"></div>
   <div id="adminFabRoot" class="no-print"></div>
   <div id="toast" class="fixed bottom-16 right-4 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
@@ -215,6 +216,7 @@
       });
       return {
         id: opts.id || ("evt_" + Date.now()),
+        logoUrl: opts.logoUrl || "",
         title: {
           th: opts.titleTh || "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
           en: opts.titleEn || "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT"
@@ -248,6 +250,7 @@
       view: "home",
       activeEventId: "huahin_2026",
       activeTab: "60",
+      portalLogoUrl: "",
       portalTitle: {
         th: "ศูนย์รวมผลการแข่งขันและตารางคะแนนฟุตบอลอาวุโส",
         en: "SENIOR SOCCER TOURNAMENT PORTAL & LIVE STANDINGS"
@@ -259,6 +262,7 @@
       events: [
         createEventFromTemplate({
           id: "huahin_2026",
+          logoUrl: "",
           titleTh: "การแข่งขันฟุตบอลอาวุโสนานาชาติ ชิงแชมป์ประเทศไทย หัวหิน",
           titleEn: "HUA HIN THAILAND INTERNATIONAL SENIOR SOCCER TOURNAMENT",
           year: "2026",
@@ -286,6 +290,16 @@
         driveUrlLabel: "แปะลิงก์ Google Drive รูปภาพ",
         driveLabelThInput: "ข้อความปุ่มดูภาพ (ไทย)",
         driveLabelEnInput: "ข้อความปุ่มดูภาพ (อังกฤษ)",
+        logoEditBtn: "โลโก้",
+        logoModalTitlePortal: "ตั้งค่าโลโก้หลักของเว็บ (หน้าแรก)",
+        logoModalTitleEvent: "ตั้งค่าโลโก้รายการแข่งขันนี้",
+        logoUrlLabel: "วางลิงก์รูปภาพโลโก้ (URL) หรือเลือกไฟล์จากเครื่องด้านล่าง",
+        logoUploadLabel: "อัปโหลดรูปโลโก้จากเครื่อง (ย่อขนาดอัตโนมัติ)",
+        logoClearBtn: "ลบโลโก้",
+        logoApplyBtn: "ใช้โลโก้นี้",
+        logoUpdatedToast: "อัปเดตโลโก้แล้ว (กด 'บันทึก' ด้านบนเพื่อบันทึกถาวร)",
+        homeBadge: "เหย้า",
+        awayBadge: "เยือน",
         copyFromLabel: "คัดลอกโครงสร้างรุ่นและตารางแข่งจาก:",
         blankTemplate: "โครงสร้างมาตรฐาน 4 รุ่น (60/65/70/75) เริ่มต้น 0:0",
         saveCreateBtn: "บันทึกและสร้างรายการ",
@@ -402,6 +416,16 @@
         driveUrlLabel: "Google Drive Photo Link",
         driveLabelThInput: "Photo Button Label (Thai)",
         driveLabelEnInput: "Photo Button Label (English)",
+        logoEditBtn: "Logo",
+        logoModalTitlePortal: "Set Portal Main Logo (Home Header)",
+        logoModalTitleEvent: "Set Tournament Logo",
+        logoUrlLabel: "Paste Logo Image URL or choose a file below",
+        logoUploadLabel: "Upload Logo from Device (Auto-resized)",
+        logoClearBtn: "Remove Logo",
+        logoApplyBtn: "Apply Logo",
+        logoUpdatedToast: "Logo updated (click 'Save' at top to save permanently)",
+        homeBadge: "HOME",
+        awayBadge: "AWAY",
         copyFromLabel: "Copy divisions & fixtures structure from:",
         blankTemplate: "Standard 4-Division Template (60/65/70/75) at 0:0",
         saveCreateBtn: "Save & Create Tournament",
@@ -521,6 +545,7 @@
     let editingEventId = null;
     let showSchedulerModal = false;
     let showPrintMenu = false;
+    let logoModalTarget = null; // null | "portal" | "event"
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let toastTimer = null;
@@ -616,11 +641,13 @@
           view: raw.view === "event" ? "event" : "home",
           activeEventId,
           activeTab: ["60", "65", "70", "75", "schedule"].includes(raw.activeTab) ? raw.activeTab : "60",
+          portalLogoUrl: raw.portalLogoUrl || "",
           portalTitle: raw.portalTitle || DEFAULT_STATE.portalTitle,
           portalSubtitle: raw.portalSubtitle || DEFAULT_STATE.portalSubtitle,
           events: raw.events.map(ev => ({
             ...createEventFromTemplate({
               id: ev.id,
+              logoUrl: ev.logoUrl || "",
               titleTh: ev.title?.th,
               titleEn: ev.title?.en,
               year: ev.year,
@@ -752,6 +779,7 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      logoModalTarget = null;
       showToast(I18N[state.lang].savedChangesToast);
       render();
     }
@@ -779,6 +807,7 @@
       editingFinalPlacements = false;
       editingFinalMatchTeams = {};
       editingScoringRulesText = false;
+      logoModalTarget = null;
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].discardedChangesToast);
       render();
@@ -811,6 +840,7 @@
       editingEventId = null;
       showSchedulerModal = false;
       showPrintMenu = false;
+      logoModalTarget = null;
       showToast(I18N[state.lang].viewerMode);
       render();
     }
@@ -838,6 +868,153 @@
       } else {
         showToast(t.wrongPin);
       }
+    }
+
+    function openLogoModal(target) {
+      if (!isAdmin) return;
+      logoModalTarget = target;
+      renderLogoModal();
+    }
+
+    function closeLogoModal() {
+      logoModalTarget = null;
+      renderLogoModal();
+    }
+
+    function applyLogoValue(newLogoUrl) {
+      if (!isAdmin || !logoModalTarget) return;
+      const cleanVal = String(newLogoUrl || "").trim();
+      if (logoModalTarget === "portal") {
+        state.portalLogoUrl = cleanVal;
+      } else if (logoModalTarget === "event") {
+        currentEvent().logoUrl = cleanVal;
+      }
+      markAdminDraft();
+      logoModalTarget = null;
+      showToast(I18N[state.lang].logoUpdatedToast);
+      render();
+    }
+
+    function handleLogoFileUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 180;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/png", 0.9);
+          const urlField = document.getElementById("logo_url_input");
+          if (urlField) urlField.value = dataUrl;
+          const prevImg = document.getElementById("logo_preview_img");
+          if (prevImg) {
+            prevImg.src = dataUrl;
+            prevImg.classList.remove("hidden");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderLogoModal() {
+      const root = document.getElementById("logoModalRoot");
+      if (!root) return;
+      if (!isAdmin || !logoModalTarget) {
+        root.innerHTML = "";
+        return;
+      }
+      const t = I18N[state.lang];
+      const currentLogo = logoModalTarget === "portal"
+        ? (state.portalLogoUrl || "")
+        : (currentEvent().logoUrl || "");
+      const modalTitle = logoModalTarget === "portal" ? t.logoModalTitlePortal : t.logoModalTitleEvent;
+
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h3 class="text-base font-extrabold text-slate-900">🖼️ ${modalTitle}</h3>
+              <button type="button" onclick="closeLogoModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕</button>
+            </div>
+
+            <div class="flex items-center justify-center bg-slate-900 rounded-xl p-4 min-h-[96px]">
+              <img
+                id="logo_preview_img"
+                src="${escapeAttr(currentLogo)}"
+                alt="Logo Preview"
+                class="h-16 w-16 rounded-xl object-contain bg-white/10 p-1 ${currentLogo ? "" : "hidden"}"
+              />
+              ${!currentLogo ? `<span class="text-xs text-slate-400">Preview</span>` : ""}
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">${t.logoUploadLabel}</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onchange="handleLogoFileUpload(this)"
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">${t.logoUrlLabel}</label>
+                <input
+                  id="logo_url_input"
+                  type="text"
+                  value="${escapeAttr(currentLogo)}"
+                  placeholder="https://..."
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="applyLogoValue('')"
+                class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+              >
+                ${t.logoClearBtn}
+              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="closeLogoModal()"
+                  class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold"
+                >
+                  ${t.cancelBtn}
+                </button>
+                <button
+                  type="button"
+                  onclick="applyLogoValue(document.getElementById('logo_url_input').value)"
+                  class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold"
+                >
+                  ${t.logoApplyBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function openEvent(eventId) {
@@ -878,6 +1055,7 @@
       const subtitleTh = document.getElementById("new_sub_th").value.trim();
       const subtitleEn = document.getElementById("new_sub_en").value.trim() || subtitleTh;
       const driveUrl = document.getElementById("new_drive_url").value.trim();
+      const logoUrl = document.getElementById("new_logo_url").value.trim();
       const sourceId = document.getElementById("new_copy_from").value;
 
       if (!titleTh && !titleEn) return;
@@ -885,6 +1063,7 @@
       const sourceEv = state.events.find(ev => ev.id === sourceId);
       const newEv = createEventFromTemplate({
         id: "evt_" + Date.now(),
+        logoUrl: logoUrl || (sourceEv ? sourceEv.logoUrl : ""),
         titleTh: titleTh || titleEn,
         titleEn: titleEn || titleTh,
         year,
@@ -922,6 +1101,7 @@
       ev.subtitle.th = document.getElementById("edit_sub_th_" + eventId).value.trim();
       ev.subtitle.en = document.getElementById("edit_sub_en_" + eventId).value.trim();
       ev.driveUrl = document.getElementById("edit_drive_" + eventId).value.trim();
+      ev.logoUrl = document.getElementById("edit_logo_" + eventId).value.trim();
       ev.driveLabel.th = document.getElementById("edit_drive_lbl_th_" + eventId).value.trim() || ev.driveLabel.th;
       ev.driveLabel.en = document.getElementById("edit_drive_lbl_en_" + eventId).value.trim() || ev.driveLabel.en;
       editingEventId = null;
@@ -1498,7 +1678,7 @@
 
     function renderScoreControl(divKey, idx, field, val) {
       if (!isAdmin) {
-        return `<span class="inline-block min-w-[1.5rem] text-center font-bold text-slate-800">${val}</span>`;
+        return `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${val}</span>`;
       }
       return `
         <div class="inline-flex items-center gap-0.5">
@@ -1517,7 +1697,7 @@
         : `<span class="italic text-slate-400 font-normal">-</span>`;
 
       if (!isAdmin || !isEditingThis) {
-        return `<span class="font-bold text-slate-900">${displayLabel}</span>`;
+        return `<span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${displayLabel}</span>`;
       }
 
       const listId = `team_opts_${divKey}_${idx}_${side}`;
@@ -1529,7 +1709,7 @@
             value="${escapeAttr(teamVal || "")}"
             placeholder="${t.teamPlaceholder}"
             onchange="updateMatchTeamName('${divKey}', ${idx}, '${side}', this.value)"
-            class="w-32 sm:w-36 border border-indigo-300 bg-white rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
+            class="w-36 sm:w-44 border border-indigo-300 bg-white rounded-md px-2 py-0.5 text-xs font-bold text-slate-900"
           />
           <datalist id="${listId}">
             ${(div.teams || []).map(tm => `<option value="${escapeAttr(tm)}"></option>`).join("")}
@@ -1644,7 +1824,7 @@
                           </span>
                         `}
                       </td>
-                      <td class="py-2.5 px-4 font-extrabold text-slate-900">
+                      <td class="py-2.5 px-4 font-extrabold text-slate-900 whitespace-nowrap">
                         ${isEditingBoard ? `
                           <input
                             type="text"
@@ -1812,7 +1992,7 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">${escapeAttr(formatJerseyNumber(sc.jersey))}</span>
                           `}
                         </td>
-                        <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(sc.team)}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeAttr(sc.team)}</td>
                         <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
                           ${isAdmin ? `
                             <input
@@ -1892,6 +2072,33 @@
 
     function escapeAttr(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function renderLogoSlotHtml(targetType, logoUrl) {
+      const t = I18N[state.lang];
+      const hasLogo = logoUrl && String(logoUrl).trim().length > 0;
+
+      if (!hasLogo && !isAdmin) return "";
+
+      return `
+        <div class="inline-flex items-center gap-1.5 mr-1">
+          ${hasLogo ? `
+            <div class="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-sm border border-slate-600 overflow-hidden shrink-0">
+              <img src="${escapeAttr(logoUrl)}" alt="Tournament Logo" class="max-h-full max-w-full object-contain" />
+            </div>
+          ` : ""}
+          ${isAdmin ? `
+            <button
+              type="button"
+              onclick="openLogoModal('${targetType}')"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-dashed border-amber-400/70 text-xs font-bold inline-flex items-center gap-1 transition"
+            >
+              <span>🖼️</span>
+              <span>${t.logoEditBtn}</span>
+            </button>
+          ` : ""}
+        </div>
+      `;
     }
 
     function renderLangSwitchHtml() {
@@ -2136,9 +2343,13 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">${t.eventSubEnLabel}</label>
               <input id="new_sub_en" type="text" placeholder="e.g. Dec 1 - 5, 2027 • Hua Hin" class="w-full border rounded-lg px-3 py-2" />
             </div>
-            <div class="md:col-span-2">
+            <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveUrlLabel}</label>
               <input id="new_drive_url" type="url" placeholder="https://drive.google.com/drive/folders/..." class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.logoUrlLabel}</label>
+              <input id="new_logo_url" type="text" placeholder="https://..." class="w-full border rounded-lg px-3 py-2" />
             </div>
             <div class="md:col-span-2 flex justify-end gap-2 pt-2">
               <button type="button" onclick="showCreateModal=false;render()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">${t.cancelBtn}</button>
@@ -2151,6 +2362,7 @@
       const cardsHtml = state.events.map(ev => {
         const isEditing = isAdmin && editingEventId === ev.id;
         const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
+        const hasEvLogo = ev.logoUrl && ev.logoUrl.trim().length > 0;
 
         if (isEditing) {
           return `
@@ -2170,6 +2382,10 @@
                     <input id="edit_year_${ev.id}" type="text" value="${escapeAttr(ev.year)}" class="w-full border rounded-lg px-3 py-1.5 font-bold" />
                   </div>
                   <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${t.logoUrlLabel}</label>
+                    <input id="edit_logo_${ev.id}" type="text" value="${escapeAttr(ev.logoUrl || "")}" placeholder="https://..." class="w-full border rounded-lg px-3 py-1.5" />
+                  </div>
+                  <div class="md:col-span-2">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">${t.driveUrlLabel}</label>
                     <input id="edit_drive_${ev.id}" type="url" value="${escapeAttr(ev.driveUrl)}" placeholder="https://drive.google.com/..." class="w-full border rounded-lg px-3 py-1.5" />
                   </div>
@@ -2202,10 +2418,13 @@
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                  ${escapeAttr(ev.year)}
-                </span>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  ${hasEvLogo ? `<img src="${escapeAttr(ev.logoUrl)}" alt="Logo" class="h-9 w-9 rounded-lg object-contain border border-slate-200 bg-slate-50 p-0.5 shrink-0" />` : ""}
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                    ${escapeAttr(ev.year)}
+                  </span>
+                </div>
                 ${isAdmin ? `
                   <div class="flex items-center gap-2 no-print">
                     <button type="button" onclick="editingEventId='${ev.id}';render()" class="text-xs font-semibold text-indigo-600 hover:underline">${t.editEventCard}</button>
@@ -2247,9 +2466,9 @@
       }).join("");
 
       return `
-        <div class="bg-slate-900 text-white rounded-2xl p-6 mb-6 shadow">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-6 shadow">
           <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="flex-1 min-w-[260px]">
+            <div class="flex-1 min-w-[240px]">
               ${isAdmin ? `
                 <div class="space-y-2 mb-2">
                   <input
@@ -2266,24 +2485,27 @@
                   />
                 </div>
               ` : `
-                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">${escapeAttr(state.portalTitle[lang])}</h1>
-                <p class="text-slate-300 text-sm mt-1">${escapeAttr(state.portalSubtitle[lang])}</p>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">${escapeAttr(state.portalTitle[lang])}</h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1">${escapeAttr(state.portalSubtitle[lang])}</p>
               `}
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              ${renderLangSwitchHtml()}
-              ${renderAdminSaveCancelHtml()}
-              ${isAdmin ? `
-                <button type="button" onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-1.5 rounded text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950">
-                  ${t.createEventBtn}
-                </button>
-              ` : ""}
+            <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
+              ${renderLogoSlotHtml("portal", state.portalLogoUrl)}
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                ${renderLangSwitchHtml()}
+                ${renderAdminSaveCancelHtml()}
+                ${isAdmin ? `
+                  <button type="button" onclick="showCreateModal=!showCreateModal;render()" class="px-3.5 py-1.5 rounded text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950">
+                    ${t.createEventBtn}
+                  </button>
+                ` : ""}
+              </div>
             </div>
           </div>
 
           ${isAdmin ? `
-            <div class="mt-4 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-300">
+            <div class="mt-4 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-300 no-print">
               <span>${t.adminHomeBanner}</span>
               ${hasUnsavedChanges ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">● ${t.unsavedHint}</span>` : ""}
             </div>
@@ -2308,6 +2530,7 @@
       const activeDivKey = isScheduleTab ? "60" : state.activeTab;
       const activeDiv = ev.divisions[activeDivKey];
       const hasDrive = ev.driveUrl && ev.driveUrl.trim().length > 0;
+      const activeLogoUrl = ev.logoUrl || state.portalLogoUrl || "";
 
       const finalBoardHtml = !isScheduleTab ? renderFinalPlacementBoardHtml(activeDivKey) : "";
       const topScorersHtml = !isScheduleTab ? renderTopScorersTableHtml(activeDivKey) : "";
@@ -2317,9 +2540,9 @@
         const hasAnyManual = Object.keys(activeDiv.manualPts || {}).length > 0;
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-standings-section">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(activeDiv.name[lang])}</h2>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeAttr(activeDiv.name[lang])}</h2>
                 <p class="text-xs text-slate-500">${escapeAttr(activeDiv.venue[lang])}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 no-print">
@@ -2347,31 +2570,31 @@
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-800 text-white text-xs">
+                  <tr class="bg-slate-800 text-white text-xs whitespace-nowrap">
                     <th class="py-2.5 px-3 text-center">${escapeAttr(h.rank)}</th>
-                    <th class="py-2.5 px-3">${escapeAttr(h.team)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.p)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.w)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.d)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.l)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.gf)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.ga)}</th>
-                    <th class="py-2.5 px-3 text-center">${escapeAttr(h.gd)}</th>
+                    <th class="py-2.5 px-3 min-w-[140px]">${escapeAttr(h.team)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.p)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.w)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.d)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.l)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.gf)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.ga)}</th>
+                    <th class="py-2.5 px-2.5 text-center">${escapeAttr(h.gd)}</th>
                     <th class="py-2.5 px-3 text-center">${escapeAttr(h.pts)}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   ${rows.map((r, idx) => `
-                    <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"}">
+                    <tr class="${idx === 0 ? "bg-amber-50/70 font-semibold" : "hover:bg-slate-50"} whitespace-nowrap">
                       <td class="py-2.5 px-3 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
-                      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeAttr(r.team)}</td>
-                      <td class="py-2.5 px-3 text-center">${r.p}</td>
-                      <td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">${r.w}</td>
-                      <td class="py-2.5 px-3 text-center text-slate-600">${r.d}</td>
-                      <td class="py-2.5 px-3 text-center text-rose-700 font-semibold">${r.l}</td>
-                      <td class="py-2.5 px-3 text-center">${r.gf}</td>
-                      <td class="py-2.5 px-3 text-center">${r.ga}</td>
-                      <td class="py-2.5 px-3 text-center font-semibold ${r.gd > 0 ? "text-emerald-700" : r.gd < 0 ? "text-rose-700" : "text-slate-600"}">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
+                      <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeAttr(r.team)}</td>
+                      <td class="py-2.5 px-2.5 text-center">${r.p}</td>
+                      <td class="py-2.5 px-2.5 text-center text-emerald-700 font-semibold">${r.w}</td>
+                      <td class="py-2.5 px-2.5 text-center text-slate-600">${r.d}</td>
+                      <td class="py-2.5 px-2.5 text-center text-rose-700 font-semibold">${r.l}</td>
+                      <td class="py-2.5 px-2.5 text-center">${r.gf}</td>
+                      <td class="py-2.5 px-2.5 text-center">${r.ga}</td>
+                      <td class="py-2.5 px-2.5 text-center font-semibold ${r.gd > 0 ? "text-emerald-700" : r.gd < 0 ? "text-rose-700" : "text-slate-600"}">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
                       <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">
                         ${(isAdmin && editingStandingsPts) ? `
                           <input
@@ -2395,8 +2618,8 @@
 
       const fixturesHtml = !isScheduleTab ? `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 print-fixtures-section">
-          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(h.fixtures)} • ${escapeAttr(activeDiv.tabName[lang])}</h2>
+          <div class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeAttr(h.fixtures)} • ${escapeAttr(activeDiv.tabName[lang])}</h2>
             ${isAdmin ? `
               <button type="button" onclick="openSchedulerModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
                 🗓 ${t.openSchedulerBtn}
@@ -2408,46 +2631,70 @@
               const isFinalSlot = isFinalDayPlacementMatch(activeDivKey, m);
               const editKey = `${activeDivKey}_${idx}`;
               const isEditingFinal = Boolean(editingFinalMatchTeams[editKey]);
+              const homeWin = m.done && Number(m.hScore) > Number(m.aScore);
+              const awayWin = m.done && Number(m.aScore) > Number(m.hScore);
               return `
-                <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
-                  <div class="text-xs text-slate-500 min-w-[155px]">
-                    <div class="font-bold text-slate-700">${escapeAttr(m.date)}</div>
-                    <div>${escapeAttr(m.time)}</div>
+                <div class="px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 transition">
+                  <!-- แถวบน: วัน เวลา และป้ายสถานะ -->
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span class="font-extrabold text-slate-800">${escapeAttr(m.date)}</span>
+                      <span class="text-slate-300">•</span>
+                      <span class="font-semibold text-slate-500">${escapeAttr(m.time)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${(isAdmin && isFinalSlot) ? `
+                        <button
+                          type="button"
+                          onclick="toggleFinalMatchEdit('${activeDivKey}', ${idx})"
+                          class="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition ${isEditingFinal ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
+                        >
+                          <span>✏️</span>
+                          <span>${isEditingFinal ? t.closeEditBtn : t.editBtn}</span>
+                        </button>
+                      ` : ""}
+                      ${isAdmin ? `
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${m.done ? "text-emerald-700" : "text-slate-400"}">
+                          <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${activeDivKey}', ${idx}, 'done', this.checked)" />
+                          <span>${m.done ? t.done : t.pending}</span>
+                        </label>
+                      ` : `
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                          ${m.done ? t.done : t.pending}
+                        </span>
+                      `}
+                    </div>
                   </div>
-                  <div class="flex-1 min-w-[220px] flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm">
-                    <div class="flex items-center justify-end gap-1.5 flex-1 min-w-[110px]">
-                      ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal)}
+
+                  <!-- แถวล่าง: กล่องทีมเหย้า-เยือนเรียงแนวตั้งอ่านง่าย คู่กับสกอร์ด้านขวา -->
+                  <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.homeBadge}</span>
+                        <div class="min-w-0 flex-1">
+                          ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal)}
+                        </div>
+                      </div>
+                      <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5 shadow-2xs">
+                        ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
+                      </div>
                     </div>
-                    <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
-                      ${renderScoreControl(activeDivKey, idx, "hScore", m.hScore)}
-                      <span class="text-slate-400 font-bold">:</span>
-                      ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
+
+                    <div class="border-t border-slate-200/60"></div>
+
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 shrink-0">${t.awayBadge}</span>
+                        <div class="min-w-0 flex-1">
+                          ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal)}
+                        </div>
+                      </div>
+                      <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5 shadow-2xs">
+                        ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
+                      </div>
                     </div>
-                    <div class="flex items-center justify-start gap-1.5 flex-1 min-w-[110px]">
-                      ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal)}
-                    </div>
-                    ${(isAdmin && isFinalSlot) ? `
-                      <button
-                        type="button"
-                        onclick="toggleFinalMatchEdit('${activeDivKey}', ${idx})"
-                        class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${isEditingFinal ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}"
-                      >
-                        <span>✏️</span>
-                        <span>${isEditingFinal ? t.closeEditBtn : t.editBtn}</span>
-                      </button>
-                    ` : ""}
-                  </div>
-                  <div class="min-w-[95px] text-right">
-                    ${isAdmin ? `
-                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${m.done ? "text-emerald-700" : "text-slate-400"}">
-                        <input type="checkbox" ${m.done ? "checked" : ""} onchange="updateMatch('${activeDivKey}', ${idx}, 'done', this.checked)" />
-                        <span>${m.done ? t.done : t.pending}</span>
-                      </label>
-                    ` : `
-                      <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${m.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
-                        ${m.done ? t.done : t.pending}
-                      </span>
-                    `}
                   </div>
                 </div>
               `;
@@ -2466,45 +2713,64 @@
         allItems.sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0) || String(a.time || "").localeCompare(String(b.time || "")));
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
-            <div class="px-5 py-4 border-b border-slate-200">
-              <h2 class="text-lg font-extrabold text-slate-900">${escapeAttr(h.scheduleTab)} (${escapeAttr(ev.year)})</h2>
+            <div class="px-4 sm:px-5 py-4 border-b border-slate-200">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeAttr(h.scheduleTab)} (${escapeAttr(ev.year)})</h2>
             </div>
             <div class="divide-y divide-slate-100">
-              ${allItems.map(item => `
-                <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
-                  <div class="text-xs min-w-[165px]">
-                    <div class="font-bold text-slate-800">${escapeAttr(item.date)}</div>
-                    <div class="text-slate-500">${escapeAttr(item.time)}</div>
-                  </div>
-                  <div class="flex-1 min-w-[220px] flex items-center justify-center gap-3 text-sm">
-                    <span class="font-bold text-slate-900 text-right flex-1">${escapeAttr(item.home)}</span>
-                    ${isAdmin ? `
-                      <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
-                        ${renderScoreControl(item.divKey, item.matchIdx, "hScore", item.hScore)}
-                        <span class="text-slate-400 font-bold">:</span>
-                        ${renderScoreControl(item.divKey, item.matchIdx, "aScore", item.aScore)}
+              ${allItems.map(item => {
+                const homeWin = item.done && Number(item.hScore) > Number(item.aScore);
+                const awayWin = item.done && Number(item.aScore) > Number(item.hScore);
+                return `
+                  <div class="px-4 sm:px-5 py-3.5 hover:bg-slate-50/80 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <div class="text-xs flex flex-wrap items-center gap-1.5">
+                        <span class="font-extrabold text-slate-800">${escapeAttr(item.date)}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-semibold text-slate-500">${escapeAttr(item.time)}</span>
                       </div>
-                    ` : `
-                      <span class="px-2.5 py-0.5 rounded bg-slate-100 font-extrabold text-slate-800">
-                        ${item.done ? `${item.hScore} : ${item.aScore}` : "vs"}
-                      </span>
-                    `}
-                    <span class="font-bold text-slate-900 text-left flex-1">${escapeAttr(item.away)}</span>
-                  </div>
-                  <div class="flex items-center justify-end gap-2.5 min-w-[145px]">
-                    ${isAdmin ? `
-                      <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${item.done ? "text-emerald-700" : "text-slate-400"}">
-                        <input type="checkbox" ${item.done ? "checked" : ""} onchange="updateMatch('${item.divKey}', ${item.matchIdx}, 'done', this.checked)" />
-                        <span>${item.done ? t.done : t.pending}</span>
-                      </label>
-                    ` : ""}
-                    <div class="text-right">
-                      <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeAttr(item.divLabel)}</span>
-                      <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(item.venue)}</div>
+                      <div class="flex items-center gap-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeAttr(item.divLabel)}</span>
+                        ${isAdmin ? `
+                          <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${item.done ? "text-emerald-700" : "text-slate-400"}">
+                            <input type="checkbox" ${item.done ? "checked" : ""} onchange="updateMatch('${item.divKey}', ${item.matchIdx}, 'done', this.checked)" />
+                            <span>${item.done ? t.done : t.pending}</span>
+                          </label>
+                        ` : `
+                          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${item.done ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">
+                            ${item.done ? t.done : t.pending}
+                          </span>
+                        `}
+                      </div>
                     </div>
+
+                    <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2.5 space-y-2">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                          <span class="w-1.5 h-5 rounded-full ${homeWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                          <span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${escapeAttr(item.home)}</span>
+                        </div>
+                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                          ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "hScore", item.hScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.hScore : "-"}</span>`}
+                        </div>
+                      </div>
+
+                      <div class="border-t border-slate-200/60"></div>
+
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                          <span class="w-1.5 h-5 rounded-full ${awayWin ? "bg-emerald-500" : "bg-slate-300"} shrink-0"></span>
+                          <span class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug break-words">${escapeAttr(item.away)}</span>
+                        </div>
+                        <div class="shrink-0 bg-white border border-slate-200 rounded-lg px-2 py-0.5">
+                          ${isAdmin ? renderScoreControl(item.divKey, item.matchIdx, "aScore", item.aScore) : `<span class="inline-block min-w-[1.5rem] text-center font-extrabold text-slate-900">${item.done ? item.aScore : "-"}</span>`}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-400 mt-1.5">📍 ${escapeAttr(item.venue)}</div>
                   </div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>
           </div>
         `;
@@ -2806,28 +3072,31 @@
       ` : "";
 
       return `
-        <div class="bg-slate-900 text-white rounded-2xl p-6 mb-5 shadow">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-3 no-print">
-            <button type="button" onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-5 shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <button type="button" onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 no-print">
               ${t.backHome}
             </button>
-            <div class="flex flex-wrap items-center gap-2 relative">
-              ${renderLangSwitchHtml()}
-              ${renderAdminSaveCancelHtml()}
-              <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">
-                ${t.share}
-              </button>
-              <div class="relative">
-                <button type="button" onclick="showPrintMenu=!showPrintMenu;render()" class="px-3 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
-                  ${t.print} ▾
+            <div class="flex flex-wrap items-center justify-end gap-2 ml-auto relative">
+              ${renderLogoSlotHtml("event", activeLogoUrl)}
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                ${renderLangSwitchHtml()}
+                ${renderAdminSaveCancelHtml()}
+                <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">
+                  ${t.share}
                 </button>
-                ${showPrintMenu ? `
-                  <div class="absolute right-0 mt-1.5 w-60 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-bold">
-                    <button type="button" onclick="triggerPrintMode('all')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printAll}</button>
-                    <button type="button" onclick="triggerPrintMode('standings')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printStandings}</button>
-                    <button type="button" onclick="triggerPrintMode('fixtures')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printFixtures}</button>
-                  </div>
-                ` : ""}
+                <div class="relative">
+                  <button type="button" onclick="showPrintMenu=!showPrintMenu;render()" class="px-3 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+                    ${t.print} ▾
+                  </button>
+                  ${showPrintMenu ? `
+                    <div class="absolute right-0 mt-1.5 w-60 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs font-bold">
+                      <button type="button" onclick="triggerPrintMode('all')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printAll}</button>
+                      <button type="button" onclick="triggerPrintMode('standings')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printStandings}</button>
+                      <button type="button" onclick="triggerPrintMode('fixtures')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100">${t.printFixtures}</button>
+                    </div>
+                  ` : ""}
+                </div>
               </div>
             </div>
           </div>
@@ -2835,7 +3104,7 @@
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 mb-1.5">${escapeAttr(ev.year)}</span>
-              <h1 class="text-xl md:text-2xl font-extrabold">${escapeAttr(ev.title[lang])}</h1>
+              <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold leading-snug">${escapeAttr(ev.title[lang])}</h1>
               <p class="text-xs md:text-sm text-slate-300 mt-1">${escapeAttr(ev.subtitle[lang])}</p>
             </div>
             ${hasDrive ? `
@@ -2904,6 +3173,7 @@
       const appEl = document.getElementById("app");
       if (!appEl) return;
       appEl.innerHTML = state.view === "event" ? renderEventDetail() : renderHome();
+      renderLogoModal();
       renderAdminFab();
       renderSchedulerModal();
     }
