@@ -706,7 +706,7 @@
     let editingPromoVideo = false;
     let showPromoPopup = false;
     let promoDismissedThisSession = false;
-    let activeMatchVideo = null; // { divKey, matchIdx, editMode }
+    let activeMatchVideo = null;
     let activeSlideIdx = 0;
     let isPreviewPaused = false;
     let previewIntervalId = null;
@@ -3799,7 +3799,7 @@
                     </div>
                   </div>
 
-                  <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่ด้านขวาของสกอร์ -->
+                  <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่หลังชื่อทีมเยือน -->
                   <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
                     <div class="text-xs text-slate-500 min-w-[155px]">
                       <div class="font-bold text-slate-700">${escapeAttr(m.date)}</div>
@@ -3814,9 +3814,9 @@
                         <span class="text-slate-400 font-bold">:</span>
                         ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
                       </div>
-                      ${ytBtnHtml}
-                      <div class="flex items-center justify-start gap-1.5 flex-1 min-w-[120px]">
+                      <div class="flex items-center justify-start gap-2 flex-1 min-w-[120px]">
                         ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal, "text-left whitespace-nowrap")}
+                        ${ytBtnHtml}
                       </div>
                       ${(isAdmin && isFinalSlot) ? `
                         <button
@@ -3919,7 +3919,7 @@
                       <div class="text-[11px] text-slate-400 mt-1">📍 ${escapeAttr(item.venue)}</div>
                     </div>
 
-                    <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่ด้านขวาของสกอร์ -->
+                    <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่หลังชื่อทีมเยือน -->
                     <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
                       <div class="text-xs min-w-[165px]">
                         <div class="font-bold text-slate-800">${escapeAttr(item.date)}</div>
@@ -3938,8 +3938,10 @@
                             ${item.done ? `${item.hScore} : ${item.aScore}` : "vs"}
                           </span>
                         `}
-                        ${ytBtnHtml}
-                        <span class="font-bold text-slate-900 text-left flex-1 whitespace-nowrap">${escapeAttr(item.away)}</span>
+                        <div class="flex items-center justify-start gap-2 flex-1 min-w-[120px]">
+                          <span class="font-bold text-slate-900 text-left whitespace-nowrap">${escapeAttr(item.away)}</span>
+                          ${ytBtnHtml}
+                        </div>
                       </div>
                       <div class="flex items-center justify-end gap-2.5 min-w-[145px]">
                         ${isAdmin ? `
