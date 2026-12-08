@@ -26,6 +26,7 @@
 <body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
   <div id="app" class="max-w-7xl mx-auto p-3 sm:p-4 md:p-6"></div>
   <div id="promoModalRoot" class="no-print"></div>
+  <div id="matchVideoModalRoot" class="no-print"></div>
   <div id="logoModalRoot" class="no-print"></div>
   <div id="scheduleModalRoot" class="no-print"></div>
   <div id="adminFabRoot" class="no-print"></div>
@@ -71,16 +72,16 @@
         topScorerHiddenByEye: false,
         scorers: [],
         matches: [
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true },
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "07:30-09:00", home: "Hua Hin TH", away: "Chiang Mai TH", hScore: 2, aScore: 2, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "12:15-13:45", home: "Sea Eagles AUS", away: "Hawaii USA", hScore: 0, aScore: 2, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "17:00-18:30", home: "Bangkok TH", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: true },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "14:40-16:10", home: "Hua Hin TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "16:20-17:50", home: "Bangkok TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "11:20-12:50", home: "Hua Hin TH", away: "Bangkok TH", hScore: 0, aScore: 0, done: false },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "16:20-17:50", home: "Chiang Mai TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:00-09:30", home: "Hua Hin TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:55-13:25", home: "Chiang Mai TH", away: "Hawaii USA", hScore: 0, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "16:55-18:25", home: "Bangkok TH", away: "Sea Eagles AUS", hScore: 4, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "07:30-09:00", home: "Hua Hin TH", away: "Chiang Mai TH", hScore: 2, aScore: 2, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "12:15-13:45", home: "Sea Eagles AUS", away: "Hawaii USA", hScore: 0, aScore: 2, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "17:00-18:30", home: "Bangkok TH", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: true, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "14:40-16:10", home: "Hua Hin TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "16:20-17:50", home: "Bangkok TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "11:20-12:50", home: "Hua Hin TH", away: "Bangkok TH", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "16:20-17:50", home: "Chiang Mai TH", away: "Sea Eagles AUS", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:00-09:30", home: "Hua Hin TH", away: "Hawaii USA", hScore: 0, aScore: 0, done: false, youtubeUrl: "" }
         ]
       },
       "65": {
@@ -95,16 +96,16 @@
         topScorerHiddenByEye: false,
         scorers: [],
         matches: [
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true },
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:05-10:35", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 3, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "10:40-12:10", home: "Chiang Mai TH", away: "Georgia Hammers FC", hScore: 0, aScore: 3, done: true },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "11:20-12:50", home: "Kanchanaburi", away: "Calgary Rangers", hScore: 0, aScore: 1, done: true },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "13:00-14:30", home: "Mojos USA", away: "Chiang Mai TH", hScore: 3, aScore: 0, done: true },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:30", home: "Georgia Hammers FC", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:10", home: "Kanchanaburi", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "09:40-11:10", home: "Chiang Mai TH", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "11:20-12:50", home: "Mojos USA", away: "Georgia Hammers FC", hScore: 0, aScore: 0, done: false }
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "08:00-09:30", home: "Mojos USA", away: "Calgary Rangers", hScore: 0, aScore: 0, done: true, youtubeUrl: "" },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Georgia Hammers FC", hScore: 0, aScore: 6, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:05-10:35", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 3, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "10:40-12:10", home: "Chiang Mai TH", away: "Georgia Hammers FC", hScore: 0, aScore: 3, done: true, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "11:20-12:50", home: "Kanchanaburi", away: "Calgary Rangers", hScore: 0, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "13:00-14:30", home: "Mojos USA", away: "Chiang Mai TH", hScore: 3, aScore: 0, done: true, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:30", home: "Georgia Hammers FC", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:10", home: "Kanchanaburi", away: "Chiang Mai TH", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "09:40-11:10", home: "Chiang Mai TH", away: "Calgary Rangers", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "11:20-12:50", home: "Mojos USA", away: "Georgia Hammers FC", hScore: 0, aScore: 0, done: false, youtubeUrl: "" }
         ]
       },
       "70": {
@@ -119,16 +120,16 @@
         topScorerHiddenByEye: false,
         scorers: [],
         matches: [
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true },
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "13:50-15:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "15:25-16:55", home: "Barbarians UK", away: "Kaset FC", hScore: 3, aScore: 2, done: true },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:30", home: "Kaset FC", away: "Hawaii USA", hScore: 0, aScore: 3, done: true },
-          { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:10", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 0, done: true },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "13:00-14:30", home: "Kanchanaburi", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "14:40-16:10", home: "Barbarians UK", away: "Mojos USA", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "13:00-14:30", home: "Mojos USA", away: "Kaset FC", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "14:40-16:10", home: "Barbarians UK", away: "Hawaii USA", hScore: 0, aScore: 0, done: false }
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "13:35-15:05", home: "Hawaii USA", away: "Mojos USA", hScore: 3, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "15:15-16:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 0, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "13:50-15:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 2, aScore: 2, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "15:25-16:55", home: "Barbarians UK", away: "Kaset FC", hScore: 3, aScore: 2, done: true, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "08:00-09:30", home: "Kaset FC", away: "Hawaii USA", hScore: 0, aScore: 3, done: true, youtubeUrl: "" },
+          { day: 3, date: "3 ธ.ค. / Dec 3", time: "09:40-11:10", home: "Kanchanaburi", away: "Mojos USA", hScore: 0, aScore: 0, done: true, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "13:00-14:30", home: "Kanchanaburi", away: "Kaset FC", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "14:40-16:10", home: "Barbarians UK", away: "Mojos USA", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "13:00-14:30", home: "Mojos USA", away: "Kaset FC", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "14:40-16:10", home: "Barbarians UK", away: "Hawaii USA", hScore: 0, aScore: 0, done: false, youtubeUrl: "" }
         ]
       },
       "75": {
@@ -143,14 +144,14 @@
         topScorerHiddenByEye: false,
         scorers: [],
         matches: [
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true },
-          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "08:00-09:40", home: "Barbarians UK", away: "Hawaii USA", hScore: 2, aScore: 2, done: true },
-          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false },
-          { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false, finalStage: "final12" },
-          { day: 5, date: "5 ธ.ค. / Dec 5", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false, finalStage: "final34" }
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "10:15-11:45", home: "Kanchanaburi", away: "Barbarians UK", hScore: 0, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 1, date: "1 ธ.ค. / Dec 1", time: "11:45-13:25", home: "Bangkok TH", away: "Hawaii USA", hScore: 1, aScore: 6, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "08:00-09:40", home: "Barbarians UK", away: "Hawaii USA", hScore: 2, aScore: 2, done: true, youtubeUrl: "" },
+          { day: 2, date: "2 ธ.ค. / Dec 2", time: "09:40-11:20", home: "Kanchanaburi", away: "Bangkok TH", hScore: 5, aScore: 1, done: true, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "08:00-09:40", home: "Bangkok TH", away: "Barbarians UK", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 4, date: "4 ธ.ค. / Dec 4", time: "09:40-11:20", home: "Kanchanaburi", away: "Hawaii USA", hScore: 0, aScore: 0, done: false, youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "08:30-10:00", home: "1st Place", away: "2nd Place", hScore: 0, aScore: 0, done: false, finalStage: "final12", youtubeUrl: "" },
+          { day: 5, date: "5 ธ.ค. / Dec 5", time: "10:10-11:40", home: "3rd Place", away: "4th Place", hScore: 0, aScore: 0, done: false, finalStage: "final34", youtubeUrl: "" }
         ]
       }
     };
@@ -261,7 +262,9 @@
         if (!Array.isArray(div.scorers)) div.scorers = [];
         div.matches = (div.matches || []).map(m => {
           const inferredStage = inferFinalStageFromMatch(dk, m);
-          const nextMatch = inferredStage ? { ...m, finalStage: inferredStage } : { ...m };
+          const nextMatch = inferredStage
+            ? { ...m, finalStage: inferredStage, youtubeUrl: m.youtubeUrl || "" }
+            : { ...m, youtubeUrl: m.youtubeUrl || "" };
           if (opts.resetScores) {
             nextMatch.hScore = 0;
             nextMatch.aScore = 0;
@@ -346,6 +349,13 @@
         openPhotos: "เปิดดูภาพการแข่งขัน (Google Drive)",
         noPhotos: "ยังไม่ได้แนบลิงก์รูปภาพ",
         videoUrlLabel: "ลิงก์วิดีโอ YouTube ของปีนี้ (เล่นในหน้าแรก)",
+        matchVideoTitle: "วิดีโอเต็มแมตช์ (Full Match Replay)",
+        matchVideoEditTitle: "ตั้งค่าลิงก์ YouTube ของแมตช์นี้",
+        matchVideoUrlPlaceholder: "วางลิงก์ YouTube เช่น https://www.youtube.com/watch?v=... หรือ https://youtu.be/...",
+        matchVideoInvalidToast: "ลิงก์ YouTube ไม่ถูกต้องหรือไม่พร้อมใช้งาน",
+        matchVideoSavedToast: "อัปเดตลิงก์ YouTube ของแมตช์แล้ว (กด 'บันทึก' เพื่อบันทึกถาวร)",
+        openOnYoutubeBtn: "เปิดใน YouTube",
+        setMatchVideoBtn: "ใส่ลิงก์ YT",
         createEventBtn: "+ สร้างรายการ / ปีแข่งขันใหม่",
         createEventTitle: "สร้างรายการแข่งขันและปีใหม่ (เฉพาะแอดมิน)",
         eventNameThLabel: "ชื่อรายการแข่งขัน (ภาษาไทย)",
@@ -508,6 +518,13 @@
         openPhotos: "View Event Photos (Google Drive)",
         noPhotos: "No photo gallery link attached",
         videoUrlLabel: "This Season YouTube Video Link (Plays on Home)",
+        matchVideoTitle: "Full Match Video Replay",
+        matchVideoEditTitle: "Set Match YouTube Link",
+        matchVideoUrlPlaceholder: "Paste YouTube URL e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...",
+        matchVideoInvalidToast: "Invalid or unavailable YouTube link",
+        matchVideoSavedToast: "Match YouTube link updated (click 'Save' to save permanently)",
+        openOnYoutubeBtn: "Watch on YouTube",
+        setMatchVideoBtn: "Set YT",
         createEventBtn: "+ Create Tournament / Year",
         createEventTitle: "Create New Tournament & Year (Admin Only)",
         eventNameThLabel: "Tournament Name (Thai)",
@@ -689,12 +706,236 @@
     let editingPromoVideo = false;
     let showPromoPopup = false;
     let promoDismissedThisSession = false;
+    let activeMatchVideo = null; // { divKey, matchIdx, editMode }
     let activeSlideIdx = 0;
     let isPreviewPaused = false;
     let previewIntervalId = null;
     let popupOffset = { x: 0, y: 0 };
     let customDateFlags = {};
     let toastTimer = null;
+
+    function openMatchVideoModal(divKey, matchIdx, editMode = false) {
+      const m = currentEvent()?.divisions?.[divKey]?.matches?.[matchIdx];
+      if (!m) return;
+      if (editMode && !isAdmin) return;
+      const vid = extractYoutubeId(m.youtubeUrl);
+      if (!editMode && !vid) {
+        showToast(I18N[state.lang].matchVideoInvalidToast);
+        return;
+      }
+      activeMatchVideo = { divKey, matchIdx, editMode };
+      renderMatchVideoModal();
+    }
+
+    function closeMatchVideoModal() {
+      activeMatchVideo = null;
+      renderMatchVideoModal();
+    }
+
+    function saveMatchYoutubeUrl(divKey, matchIdx, rawUrl) {
+      if (!isAdmin) return;
+      const m = currentEvent()?.divisions?.[divKey]?.matches?.[matchIdx];
+      if (!m) return;
+      m.youtubeUrl = String(rawUrl || "").trim();
+      markAdminDraft();
+      const vid = extractYoutubeId(m.youtubeUrl);
+      activeMatchVideo = vid ? { divKey, matchIdx, editMode: false } : null;
+      showToast(I18N[state.lang].matchVideoSavedToast);
+      renderMatchVideoModal();
+      render();
+    }
+
+    function renderYoutubeIconSvg(sizeClass = "w-3.5 h-3.5") {
+      return `
+        <svg class="${sizeClass} fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+      `;
+    }
+
+    function renderMatchYoutubeBtnHtml(divKey, matchIdx, matchObj) {
+      const t = I18N[state.lang];
+      const hasYt = Boolean(extractYoutubeId(matchObj?.youtubeUrl));
+      const safeKey = String(divKey || "").replace(/'/g, "&#39;");
+
+      if (hasYt) {
+        return `
+          <span class="inline-flex items-center gap-1 shrink-0 no-print">
+            <button
+              type="button"
+              onclick="openMatchVideoModal('${safeKey}', ${matchIdx}, false)"
+              title="${t.matchVideoTitle}"
+              aria-label="${t.matchVideoTitle}"
+              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white shadow-2xs transition"
+            >
+              ${renderYoutubeIconSvg("w-3.5 h-3.5")}
+            </button>
+            ${isAdmin ? `
+              <button
+                type="button"
+                onclick="openMatchVideoModal('${safeKey}', ${matchIdx}, true)"
+                title="${t.matchVideoEditTitle}"
+                class="px-1.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[10px] font-bold"
+              >✎</button>
+            ` : ""}
+          </span>
+        `;
+      }
+
+      if (isAdmin) {
+        return `
+          <button
+            type="button"
+            onclick="openMatchVideoModal('${safeKey}', ${matchIdx}, true)"
+            title="${t.matchVideoEditTitle}"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold shrink-0 transition no-print"
+          >
+            ${renderYoutubeIconSvg("w-3 h-3")}
+            <span>${t.setMatchVideoBtn}</span>
+          </button>
+        `;
+      }
+
+      return "";
+    }
+
+    function renderMatchVideoModal() {
+      const root = document.getElementById("matchVideoModalRoot");
+      if (!root) return;
+      if (!activeMatchVideo) {
+        root.innerHTML = "";
+        return;
+      }
+
+      const { divKey, matchIdx, editMode } = activeMatchVideo;
+      const ev = currentEvent();
+      const div = ev?.divisions?.[divKey];
+      const m = div?.matches?.[matchIdx];
+      if (!m) {
+        activeMatchVideo = null;
+        root.innerHTML = "";
+        return;
+      }
+
+      const t = I18N[state.lang];
+      const vid = extractYoutubeId(m.youtubeUrl);
+      const matchTitle = `${m.home} vs ${m.away} (${m.date} • ${m.time})`;
+
+      if (editMode && isAdmin) {
+        root.innerHTML = `
+          <div onclick="if(event.target===this)closeMatchVideoModal()" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold text-slate-900">${t.matchVideoEditTitle}</h3>
+                  <p class="text-xs text-slate-500 truncate">${escapeAttr(matchTitle)}</p>
+                </div>
+                <button type="button" onclick="closeMatchVideoModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">✕</button>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <label class="block font-bold text-slate-700">${t.matchVideoUrlPlaceholder}</label>
+                <input
+                  id="match_yt_input"
+                  type="url"
+                  value="${escapeAttr(m.youtubeUrl || "")}"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold"
+                />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onclick="saveMatchYoutubeUrl('${escapeAttr(divKey).replace(/'/g, "&#39;")}', ${matchIdx}, '')"
+                  class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+                >
+                  ${t.logoClearBtn}
+                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="closeMatchVideoModal()"
+                    class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold"
+                  >
+                    ${t.cancelBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="saveMatchYoutubeUrl('${escapeAttr(divKey).replace(/'/g, "&#39;")}', ${matchIdx}, document.getElementById('match_yt_input').value)"
+                    class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold"
+                  >
+                    ${t.saveBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!vid) {
+        root.innerHTML = "";
+        return;
+      }
+
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0&modestbranding=1`;
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+
+      root.innerHTML = `
+        <div onclick="if(event.target===this)closeMatchVideoModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+          <div class="bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 w-full max-w-3xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
+                  ${renderYoutubeIconSvg("w-3 h-3")}
+                  <span>YouTube</span>
+                </span>
+                <h3 class="text-sm sm:text-base font-extrabold truncate">${escapeAttr(matchTitle)}</h3>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${isAdmin ? `
+                  <button
+                    type="button"
+                    onclick="openMatchVideoModal('${escapeAttr(divKey).replace(/'/g, "&#39;")}', ${matchIdx}, true)"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold"
+                  >✎ ${t.editBtn}</button>
+                ` : ""}
+                <button
+                  type="button"
+                  onclick="closeMatchVideoModal()"
+                  class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold"
+                >✕ ${t.closeModalBtn}</button>
+              </div>
+            </div>
+
+            <div class="relative w-full bg-black aspect-video">
+              <iframe
+                src="${embedUrl}"
+                title="${escapeAttr(matchTitle)}"
+                class="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 bg-slate-900 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span class="text-slate-300 font-semibold">${escapeAttr(div?.tabName?.[state.lang] || "")} • ${escapeAttr(m.home)} ${m.hScore} : ${m.aScore} ${escapeAttr(m.away)}</span>
+              <a
+                href="${watchUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+              >
+                ${renderYoutubeIconSvg("w-3.5 h-3.5")}
+                <span>${t.openOnYoutubeBtn}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function getPromoVideoConfig() {
       if (!state.promoVideo || typeof state.promoVideo !== "object") {
@@ -1199,6 +1440,7 @@
       editingPreviewSlides = false;
       editingPromoVideo = false;
       logoModalTarget = null;
+      activeMatchVideo = null;
       hasUnsavedChanges = false;
       showToast(I18N[state.lang].discardedChangesToast);
       render();
@@ -1234,6 +1476,7 @@
       showSchedulerModal = false;
       showPrintMenu = false;
       logoModalTarget = null;
+      if (activeMatchVideo?.editMode) activeMatchVideo = null;
       showToast(I18N[state.lang].viewerMode);
       render();
     }
@@ -2771,7 +3014,6 @@
 
       return `
         ${currentSlide ? `
-          <!-- คอมพิวเตอร์ (>= 640px): แบ่งซ้ายเป็นรูปสไลด์ / ขวาเป็นรายละเอียด ปุ่มวิดีโอโปรโมต และปุ่มควบคุม -->
           <div class="hidden sm:grid sm:grid-cols-12 items-stretch">
             <div class="sm:col-span-7 relative bg-slate-900 h-56 md:h-64 overflow-hidden">
               <img
@@ -2841,7 +3083,6 @@
             </div>
           </div>
 
-          <!-- มือถือ (< 640px): สไลด์แนวนอนกะทัดรัดพร้อมคำบรรยายและปุ่มเลื่อน -->
           <div class="sm:hidden">
             <div class="relative bg-slate-900 h-44 overflow-hidden">
               <img
@@ -3491,17 +3732,19 @@
               const isEditingFinal = Boolean(editingFinalMatchTeams[editKey]);
               const homeWin = m.done && Number(m.hScore) > Number(m.aScore);
               const awayWin = m.done && Number(m.aScore) > Number(m.hScore);
+              const ytBtnHtml = renderMatchYoutubeBtnHtml(activeDivKey, idx, m);
               return `
                 <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/80 transition">
-                  <!-- มือถือ (< 640px): กล่องเรียงแนวตั้งอ่านง่าย -->
+                  <!-- มือถือ (< 640px): ปุ่ม YT อยู่ข้างวัน/เวลา -->
                   <div class="sm:hidden">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <div class="flex flex-wrap items-center gap-1.5 text-xs min-w-0">
                         <span class="font-extrabold text-slate-800">${escapeAttr(m.date)}</span>
                         <span class="text-slate-300">•</span>
                         <span class="font-semibold text-slate-500">${escapeAttr(m.time)}</span>
+                        ${ytBtnHtml}
                       </div>
-                      <div class="flex items-center gap-1.5">
+                      <div class="flex items-center gap-1.5 shrink-0">
                         ${(isAdmin && isFinalSlot) ? `
                           <button
                             type="button"
@@ -3556,13 +3799,13 @@
                     </div>
                   </div>
 
-                  <!-- คอมพิวเตอร์ (>= 640px): แบบเก่าบรรทัดเดียวยาวๆ -->
+                  <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่ด้านขวาของสกอร์ -->
                   <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
                     <div class="text-xs text-slate-500 min-w-[155px]">
                       <div class="font-bold text-slate-700">${escapeAttr(m.date)}</div>
                       <div>${escapeAttr(m.time)}</div>
                     </div>
-                    <div class="flex-1 min-w-[260px] flex flex-wrap items-center justify-center gap-3 text-sm">
+                    <div class="flex-1 min-w-[260px] flex flex-wrap items-center justify-center gap-2.5 text-sm">
                       <div class="flex items-center justify-end gap-1.5 flex-1 min-w-[120px]">
                         ${renderFinalTeamSlotHtml(activeDivKey, idx, "home", m.home, isFinalSlot && isEditingFinal, "text-right whitespace-nowrap")}
                       </div>
@@ -3571,6 +3814,7 @@
                         <span class="text-slate-400 font-bold">:</span>
                         ${renderScoreControl(activeDivKey, idx, "aScore", m.aScore)}
                       </div>
+                      ${ytBtnHtml}
                       <div class="flex items-center justify-start gap-1.5 flex-1 min-w-[120px]">
                         ${renderFinalTeamSlotHtml(activeDivKey, idx, "away", m.away, isFinalSlot && isEditingFinal, "text-left whitespace-nowrap")}
                       </div>
@@ -3622,17 +3866,19 @@
               ${allItems.map(item => {
                 const homeWin = item.done && Number(item.hScore) > Number(item.aScore);
                 const awayWin = item.done && Number(item.aScore) > Number(item.hScore);
+                const ytBtnHtml = renderMatchYoutubeBtnHtml(item.divKey, item.matchIdx, item);
                 return `
                   <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/80 transition">
-                    <!-- มือถือ (< 640px): กล่องเรียงแนวตั้งอ่านง่าย -->
+                    <!-- มือถือ (< 640px): ปุ่ม YT อยู่ข้างวัน/เวลา -->
                     <div class="sm:hidden">
                       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div class="text-xs flex flex-wrap items-center gap-1.5">
+                        <div class="text-xs flex flex-wrap items-center gap-1.5 min-w-0">
                           <span class="font-extrabold text-slate-800">${escapeAttr(item.date)}</span>
                           <span class="text-slate-300">•</span>
                           <span class="font-semibold text-slate-500">${escapeAttr(item.time)}</span>
+                          ${ytBtnHtml}
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 shrink-0">
                           <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${escapeAttr(item.divLabel)}</span>
                           ${isAdmin ? `
                             <label class="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer ${item.done ? "text-emerald-700" : "text-slate-400"}">
@@ -3673,13 +3919,13 @@
                       <div class="text-[11px] text-slate-400 mt-1">📍 ${escapeAttr(item.venue)}</div>
                     </div>
 
-                    <!-- คอมพิวเตอร์ (>= 640px): แบบเก่าบรรทัดเดียวยาวๆ -->
+                    <!-- คอมพิวเตอร์ (>= 640px): ปุ่ม YT อยู่ด้านขวาของสกอร์ -->
                     <div class="hidden sm:flex flex-wrap items-center justify-between gap-3">
                       <div class="text-xs min-w-[165px]">
                         <div class="font-bold text-slate-800">${escapeAttr(item.date)}</div>
                         <div class="text-slate-500">${escapeAttr(item.time)}</div>
                       </div>
-                      <div class="flex-1 min-w-[260px] flex items-center justify-center gap-3 text-sm">
+                      <div class="flex-1 min-w-[260px] flex items-center justify-center gap-2.5 text-sm">
                         <span class="font-bold text-slate-900 text-right flex-1 whitespace-nowrap">${escapeAttr(item.home)}</span>
                         ${isAdmin ? `
                           <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
@@ -3692,6 +3938,7 @@
                             ${item.done ? `${item.hScore} : ${item.aScore}` : "vs"}
                           </span>
                         `}
+                        ${ytBtnHtml}
                         <span class="font-bold text-slate-900 text-left flex-1 whitespace-nowrap">${escapeAttr(item.away)}</span>
                       </div>
                       <div class="flex items-center justify-end gap-2.5 min-w-[145px]">
@@ -4184,6 +4431,7 @@
       if (!appEl) return;
       appEl.innerHTML = state.view === "event" ? renderEventDetail() : renderHome();
       renderPromoModal();
+      renderMatchVideoModal();
       renderLogoModal();
       renderAdminFab();
       renderSchedulerModal();
